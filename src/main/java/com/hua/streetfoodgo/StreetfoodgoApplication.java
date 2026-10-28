@@ -1,0 +1,13 @@
+package com.hua.streetfoodgo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class StreetfoodgoApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(StreetfoodgoApplication.class, args);
+	}
+
+}
