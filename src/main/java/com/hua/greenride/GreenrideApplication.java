@@ -1,4 +1,4 @@
-package com.hua.streetfoodgo;
+package com.hua.greenride;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
