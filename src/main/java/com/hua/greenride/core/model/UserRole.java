@@ -1,4 +1,4 @@
-package com.hua.greenride.model;
+package com.hua.greenride.core.model;
 
 public enum UserRole {
     USER,

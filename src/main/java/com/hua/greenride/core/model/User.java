@@ -1,4 +1,4 @@
-package com.hua.greenride.model;
+package com.hua.greenride.core.model;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
