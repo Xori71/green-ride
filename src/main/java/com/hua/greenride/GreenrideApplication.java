@@ -8,5 +8,4 @@ public class GreenrideApplication {
     public static void main(String[] args) {
         SpringApplication.run(GreenrideApplication.class, args);
     }
-
 }
