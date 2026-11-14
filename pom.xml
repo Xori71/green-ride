@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.hua</groupId>
-	<artifactId>streetfoodgo</artifactId>
+	<artifactId>greenride</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>

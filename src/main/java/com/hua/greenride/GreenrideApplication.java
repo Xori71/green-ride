@@ -4,8 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class StreetfoodgoApplication {
+public class GreenrideApplication {
     public static void main(String[] args) {
-        SpringApplication.run(StreetfoodgoApplication.class, args);
+        SpringApplication.run(GreenrideApplication.class, args);
     }
 }
