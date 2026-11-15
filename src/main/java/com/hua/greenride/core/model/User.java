@@ -6,7 +6,7 @@ import java.time.Instant;
 
 @Entity
 @Table(
-        name = "user",
+        name = "users",
         uniqueConstraints = {
                 @UniqueConstraint(name = "uk_user_email", columnNames = "email"),
                 @UniqueConstraint(name = "uk_user_phone_number", columnNames = "phone_number")
@@ -44,10 +44,11 @@ public class User {
 
     }
 
-    public User(Long id, String email, String passwordHashed, UserRole role, UserStatus status, Instant createdAt){
+    public User(Long id, String email, String passwordHashed, String phoneNumber, UserRole role, UserStatus status, Instant createdAt){
         this.id = id;
         this.email = email;
         this.passwordHashed = passwordHashed;
+        this.phoneNumber = phoneNumber;
         this.role = role;
         this.status = status;
         this.createdAt = createdAt;
