@@ -1,6 +1,7 @@
 package com.hua.greenride.core.model;
 
 public enum UserRole {
-    USER,
+    PASSENGER,
+    DRIVER,
     ADMIN
 }
