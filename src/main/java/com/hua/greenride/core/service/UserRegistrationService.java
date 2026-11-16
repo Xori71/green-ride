@@ -78,7 +78,7 @@ public class UserRegistrationService implements RegistrationPort {
             return RegistrationResult.fail(result.error());
         }
 
-        if (userRepository.existsByPhoneNumber(phoneNumber)) {
+        if (userRepository.existsByPhoneNumber(formattedPhoneNumber)) {
             return RegistrationResult.fail("A user with this phone number has already been registered");
         }
 
