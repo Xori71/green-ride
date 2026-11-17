@@ -87,7 +87,7 @@ public class RouteeSmsService implements SmsPort {
         String content = smsRequest.content();
         String sender = routeeProperties.getSender();
         if (e164 == null || content == null || sender == null) throw new NullPointerException();
-
+        HttpRequestBody httpRequestBody = new HttpRequestBody(content, e164, sender);
 
         try {
             @SuppressWarnings("unused")
@@ -95,13 +95,13 @@ public class RouteeSmsService implements SmsPort {
                 .uri(SMS_URL)
                 .header("authorization", "Bearer " + accessToken)
                 .header("content-type", "application/json")
-                .body(new HttpRequestBody(content, e164, sender))
+                .body(httpRequestBody)
                 .retrieve().body(String.class);
         } catch (HttpClientErrorException | HttpServerErrorException hee) {
             int httpStatusCode = hee.getStatusCode().value();
             if (httpStatusCode == 401 || httpStatusCode == 403) {
                 // If failure due to token expiration, retry once
-                return retrySend(new HttpRequestBody(content, e164, sender));    
+                return retrySend(httpRequestBody);    
             } else {
                 String message = hee.getMessage();
                 LOGGER.error(message);
