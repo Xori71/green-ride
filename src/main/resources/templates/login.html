@@ -6,7 +6,7 @@
     <body>
         <h1>Login to GreenRide</h1>
 
-        <form action="#" th:action="@{/login}" th:object="${loginRequest}" method="post">
+        <form action="#" id="login-form" th:action="@{/login}" th:object="${loginRequest}" method="post">
             <div>
                 <label for="email">Email:</label>
                 <input type="text" id="email" th:field="*{email}" />
@@ -15,6 +15,8 @@
                 <label for="password">Password:</label>
                 <input type="password" id="password" th:field="*{rawPassword}" />
             </div>
+            <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>  
         </form>
+        <button type="submit" form="login-form" value="Submit">Submit</button>
     </body>
 </html>
