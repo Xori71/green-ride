@@ -27,6 +27,7 @@
                 <label for="firstname">Phone Number:</label>
                 <input type="text" id="phonenumber" th:field="*{phoneNumber}" />
             </div>
+            <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
         </form>
     </body>
 </html>
