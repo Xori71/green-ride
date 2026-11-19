@@ -1,12 +1,5 @@
 package com.hua.greenride.core.service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -14,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.hua.greenride.core.model.User;
 import com.hua.greenride.core.model.UserRole;
 import com.hua.greenride.core.model.UserStatus;
+import com.hua.greenride.core.port.RegistrationPort;
 import com.hua.greenride.core.port.model.PhoneNumberValidationResult;
 import com.hua.greenride.core.port.model.RegistrationRequest;
 import com.hua.greenride.core.port.model.RegistrationResult;
@@ -22,7 +16,6 @@ import com.hua.greenride.core.port.model.SendSmsResult;
 import com.hua.greenride.core.port.model.UserView;
 import com.hua.greenride.core.repository.UserRepository;
 import com.password4j.BadParametersException;
-import com.hua.greenride.core.port.RegistrationPort;
 
 @Service
 public class UserRegistrationService implements RegistrationPort {
@@ -64,13 +57,6 @@ public class UserRegistrationService implements RegistrationPort {
         final String rawPassword = request.rawPassword();
         final String phoneNumber = request.phoneNumber().strip();
 
-        // Email validation
-        Pattern p = Pattern.compile("^[a-zA-Z0–9._%+-]+@[a-zA-Z0–9.-]+\\.[a-zA-Z]{2,}$");
-        Matcher m = p.matcher(email);
-        if (!m.matches()) {
-            return RegistrationResult.fail("Invalid email address");
-        }
-
         if (userRepository.existsByEmailIgnoreCase(email)) {
             return RegistrationResult.fail("A user with this email has already been registered"); 
         }
@@ -91,7 +77,7 @@ public class UserRegistrationService implements RegistrationPort {
         try {
             hashedPassword = passwordHasher.hash(rawPassword);
         } catch (BadParametersException bpe) {
-            LOGGER.error("Bad arguments in hasher configuration");
+            LOGGER.error("Bad arguments passed to hasher config");
             return RegistrationResult.fail("Internal error");
         }
 
@@ -110,7 +96,7 @@ public class UserRegistrationService implements RegistrationPort {
         SendSmsRequest smsRequest = new SendSmsRequest(formattedPhoneNumber, "You have been succesfully registered to GreenRide!");
         SendSmsResult smsResult = smsService.send(smsRequest);
         if (!smsResult.sent()) {
-            LOGGER.error("Registration SMS was not sent. Reason: " + result.error());
+            LOGGER.error("Registration SMS was not sent. Reason: " + smsResult.error());
         }
 
         final UserView userView = userMapper.userToUserView(user);

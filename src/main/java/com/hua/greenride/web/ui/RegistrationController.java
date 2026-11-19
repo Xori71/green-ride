@@ -1,5 +1,8 @@
 package com.hua.greenride.web.ui;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import com.hua.greenride.core.port.model.RegistrationRequest;
 import com.hua.greenride.core.port.model.RegistrationResult;
+import com.hua.greenride.core.service.PhoneNumberValidator;
 import com.hua.greenride.core.service.UserRegistrationService;
 
 @Controller
@@ -17,7 +21,10 @@ public class RegistrationController {
     private final static int EMAIL_CHARACTER_LIMIT = 256;
     private final static int PHONE_NUMBER_MAX_DIGITS = 18;
 
-    public RegistrationController(final UserRegistrationService registrationService) {
+    public RegistrationController(
+        final UserRegistrationService registrationService,
+        final PhoneNumberValidator phoneNumberValidator
+    ) {
         if (registrationService == null) throw new NullPointerException();
 
         this.registrationService = registrationService;
@@ -29,7 +36,6 @@ public class RegistrationController {
 
         final RegistrationRequest registrationRequest = new RegistrationRequest("", "", "", "", "");
         model.addAttribute("registrationRequest", registrationRequest);
-
         return "register";
     }
 
@@ -63,6 +69,13 @@ public class RegistrationController {
 
         if (email.isBlank()) {
             model.addAttribute("errorMessage", "Email cannot be blank");
+            return "register";
+        }
+
+        Pattern p = Pattern.compile("^[a-zA-Z0–9._%+-]+@[a-zA-Z0–9.-]+\\.[a-zA-Z]{2,}$");
+        Matcher m = p.matcher(email);
+        if (!m.matches()) {
+            model.addAttribute("errorMessage", "Invalid email address");
             return "register";
         }
 
