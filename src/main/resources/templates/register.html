@@ -6,7 +6,7 @@
     <body>
         <h1>Register to GreenRide</h1>
 
-        <form action="#" th:action="@{/register}" th:object="${registrationRequest}" method="post">
+        <form action="#" id="registration-form" th:action="@{/register}" th:object="${registrationRequest}" method="post">
             <div>
                 <label for="firstname">First Name:</label>
                 <input type="text" id="firstname" th:field="*{firstName}" />
@@ -29,5 +29,6 @@
             </div>
             <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
         </form>
+        <button type="submit" form="registration-form" value="Submit">Submit</button>
     </body>
 </html>
