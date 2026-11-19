@@ -21,6 +21,7 @@ import com.hua.greenride.core.port.model.SendSmsRequest;
 import com.hua.greenride.core.port.model.SendSmsResult;
 import com.hua.greenride.core.port.model.UserView;
 import com.hua.greenride.core.repository.UserRepository;
+import com.password4j.BadParametersException;
 import com.hua.greenride.core.port.RegistrationPort;
 
 @Service
@@ -30,23 +31,27 @@ public class UserRegistrationService implements RegistrationPort {
     private final RouteeSmsService smsService;
     private final PhoneNumberValidator phoneNumberValidator;
     private final UserMapper userMapper;
+    private final PasswordHasher passwordHasher;
     private final UserRepository userRepository;
 
     public UserRegistrationService(
         final PhoneNumberValidator phoneNumberValidator,
         final UserMapper userMapper,
         final UserRepository userRepository,
-        final RouteeSmsService smsService
+        final RouteeSmsService smsService,
+        final PasswordHasher passwordHasher
     ) {
         if (userMapper == null) throw new NullPointerException();
         if (userRepository == null) throw new NullPointerException();
         if (phoneNumberValidator == null) throw new NullPointerException();
         if (smsService == null) throw new NullPointerException();
+        if (passwordHasher == null) throw new NullPointerException();
         
         this.userMapper = userMapper;
         this.userRepository = userRepository;
         this.phoneNumberValidator = phoneNumberValidator;
         this.smsService = smsService;
+        this.passwordHasher = passwordHasher;
     }
 
     @Override
@@ -84,13 +89,9 @@ public class UserRegistrationService implements RegistrationPort {
 
         final String hashedPassword;
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            md.update(rawPassword.getBytes(StandardCharsets.UTF_8));
-            byte[] passwordDigest = md.digest();
-            String hexPasswordDigest = HexFormat.of().formatHex(passwordDigest);
-            hashedPassword = hexPasswordDigest;
-        } catch (NoSuchAlgorithmException nsae) {
-            LOGGER.error("Encryption algorithm could not be resolved");
+            hashedPassword = passwordHasher.hash(rawPassword);
+        } catch (BadParametersException bpe) {
+            LOGGER.error("Bad arguments in hasher configuration");
             return RegistrationResult.fail("Internal error");
         }
 
