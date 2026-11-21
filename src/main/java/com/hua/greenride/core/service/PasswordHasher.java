@@ -25,6 +25,6 @@ public class PasswordHasher {
 
     public String hash(String rawPassword) {
         Hash hashedPassword = Password.hash(rawPassword).addRandomSalt().with(argon2);
-        return hashedPassword.toString();
+        return hashedPassword.getResult();
     }
 }

@@ -1,44 +1,48 @@
 package com.hua.greenride.core.service;
+import com.hua.greenride.config.Argon2Properties;
 import com.hua.greenride.core.model.User;
 import com.hua.greenride.core.model.UserRole;
 import com.hua.greenride.core.port.model.*;
 import com.hua.greenride.core.repository.UserRepository;
 import com.hua.greenride.core.service.model.PassengerView;
+import com.password4j.Argon2Function;
+import com.password4j.Password;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.nio.charset.StandardCharsets;
 
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
+@ActiveProfiles("test")
 public class UserRegistrationServiceTest {
 
-    @Mock
+    @MockitoBean
     private PhoneNumberValidator phoneNumberValidator;
 
-    @Mock
+    @MockitoBean
     private RouteeSmsService smsService;
 
-    @Mock
+    @MockitoBean
     private UserMapper userMapper;
 
-    @Mock
+    @MockitoBean
     private UserRepository userRepository;
 
-    @InjectMocks
+    @Autowired
     private UserRegistrationService userRegistrationService;
 
+    @Autowired
+    private Argon2Properties argon2Properties;
+
     @Test
-    void userRegistration_givenValidDetails_shouldCreatePassenger() throws NoSuchAlgorithmException{
+    void userRegistration_givenValidDetails_shouldCreatePassenger(){
         RegistrationRequest request = new RegistrationRequest(
                 "Ioannis","Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234", "+306912345678"
         );
@@ -70,11 +74,19 @@ public class UserRegistrationServiceTest {
         assertEquals("Papadopoulos", mockUser.getLastName());
         assertEquals("ipapadopoulos@gmail.com", mockUser.getEmail());
 
-        MessageDigest md = MessageDigest.getInstance("SHA-256");
-        md.update("ipapadopoulos1234".getBytes(StandardCharsets.UTF_8));
-        byte[] passwordDigest = md.digest();
-        String expectedPasswordHash = HexFormat.of().formatHex(passwordDigest);
-        assertEquals(expectedPasswordHash, mockUser.getPasswordHashed());
+        String storedPasswordHash = mockUser.getPasswordHashed();
+        assertNotNull(storedPasswordHash);
+        assertNotEquals(request.rawPassword(), storedPasswordHash);
+
+        Argon2Function argon2Function = Argon2Function.getInstance(
+                argon2Properties.getMemory(),
+                argon2Properties.getIterations(),
+                argon2Properties.getParallelism(),
+                argon2Properties.getLength(),
+                argon2Properties.getType()
+        );
+        assertTrue(Password.check(request.rawPassword(), storedPasswordHash).with(argon2Function));
+        assertFalse(Password.check("incorrect-password", storedPasswordHash).with(argon2Function));
 
         assertEquals("+306912345678", mockUser.getPhoneNumber());
         assertEquals(UserRole.PASSENGER, mockUser.getRole());

@@ -11,4 +11,9 @@ public class RestClientConfig {
     public RestClient restClient(RestClient.Builder builder) {
         return builder.build();
     }
+
+    @Bean
+    public RestClient.Builder restClientBuilder() {
+        return RestClient.builder();
+    }
 }

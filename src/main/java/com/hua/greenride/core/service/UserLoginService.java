@@ -51,7 +51,7 @@ public class UserLoginService implements LoginPort {
 
         final User user;
         try {
-            user = userRepository.findByEmailIgnoreCaseAndPassword(email, hashedPassword).get();
+            user = userRepository.findByEmailIgnoreCaseAndPasswordHashed(email, hashedPassword).get();
         } catch (NoSuchElementException nsee) {
             return LoginResult.fail("Invalid email or password");
         }
