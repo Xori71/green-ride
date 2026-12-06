@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import com.hua.greenride.core.broker.SmsSender;
 import com.hua.greenride.core.model.User;
 import com.hua.greenride.core.model.UserRole;
 import com.hua.greenride.core.model.UserStatus;
@@ -12,7 +13,6 @@ import com.hua.greenride.core.port.model.PhoneNumberValidationResult;
 import com.hua.greenride.core.port.model.RegistrationRequest;
 import com.hua.greenride.core.port.model.RegistrationResult;
 import com.hua.greenride.core.port.model.SendSmsRequest;
-import com.hua.greenride.core.port.model.SendSmsResult;
 import com.hua.greenride.core.port.model.UserView;
 import com.hua.greenride.core.repository.UserRepository;
 import com.password4j.BadParametersException;
@@ -21,7 +21,7 @@ import com.password4j.BadParametersException;
 public class UserRegistrationService implements RegistrationPort {
     private static final Logger LOGGER = LoggerFactory.getLogger(UserRegistrationService.class);
 
-    private final RouteeSmsService smsService;
+    private final SmsSender smsSender;
     private final PhoneNumberValidator phoneNumberValidator;
     private final UserMapper userMapper;
     private final PasswordHasher passwordHasher;
@@ -31,19 +31,19 @@ public class UserRegistrationService implements RegistrationPort {
         final PhoneNumberValidator phoneNumberValidator,
         final UserMapper userMapper,
         final UserRepository userRepository,
-        final RouteeSmsService smsService,
+        final SmsSender smsSender,
         final PasswordHasher passwordHasher
     ) {
         if (userMapper == null) throw new NullPointerException();
         if (userRepository == null) throw new NullPointerException();
         if (phoneNumberValidator == null) throw new NullPointerException();
-        if (smsService == null) throw new NullPointerException();
+        if (smsSender == null) throw new NullPointerException();
         if (passwordHasher == null) throw new NullPointerException();
         
         this.userMapper = userMapper;
         this.userRepository = userRepository;
         this.phoneNumberValidator = phoneNumberValidator;
-        this.smsService = smsService;
+        this.smsSender = smsSender;
         this.passwordHasher = passwordHasher;
     }
 
@@ -94,10 +94,7 @@ public class UserRegistrationService implements RegistrationPort {
         userRepository.save(user);
 
         SendSmsRequest smsRequest = new SendSmsRequest(formattedPhoneNumber, "You have been succesfully registered to GreenRide!");
-        SendSmsResult smsResult = smsService.send(smsRequest);
-        if (!smsResult.sent()) {
-            LOGGER.error("Registration SMS was not sent. Reason: " + smsResult.error());
-        }
+        smsSender.send(smsRequest);
 
         final UserView userView = userMapper.userToUserView(user);
         return RegistrationResult.success(userView);

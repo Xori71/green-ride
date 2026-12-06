@@ -57,14 +57,17 @@ public class RouteeSmsService implements SmsPort {
         String accessToken;
         for (int retries = 0; retries <= SMS_SEND_RETRIES; retries++) {
             try {
-                accessToken = routeeTokenService.getAccessToken();
+                if (retries == 0) {
+                    accessToken = routeeTokenService.getAccessToken();
+                } else {
+                    accessToken = routeeTokenService.getNewAccessToken();
+                }
             } catch (HttpClientErrorException | HttpServerErrorException hee) {
                 return new SendSmsResult(false, "Could not retreive access token. Reason: " + hee.getMessage());
             }
 
             try {
-                @SuppressWarnings("unused")
-                String response = restClient.post()
+                restClient.post()
                     .uri(SMS_URL)
                     .header("authorization", "Bearer " + accessToken)
                     .header("content-type", "application/json")
@@ -74,7 +77,6 @@ public class RouteeSmsService implements SmsPort {
                 int httpStatusCode = hee.getStatusCode().value();
                 if ((httpStatusCode == 401 || httpStatusCode == 403) && retries < SMS_SEND_RETRIES) {
                     LOGGER.info("Routee token has expired. Fetching new one...");
-                    routeeTokenService.getNewAccessToken();
                     continue;
                 } else {
                     String message = hee.getMessage();
