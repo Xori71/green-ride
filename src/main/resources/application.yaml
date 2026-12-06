@@ -24,3 +24,8 @@ password4j:
     parallelism: 1
     length: 64
     type: id
+
+rabbitmq:
+  sms:
+    receiver:
+      concurrency: 3-10
