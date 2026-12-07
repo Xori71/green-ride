@@ -93,7 +93,7 @@ public class UserRegistrationService implements RegistrationPort {
         user.setCreatedAt(null);
         userRepository.save(user);
 
-        SendSmsRequest smsRequest = new SendSmsRequest(formattedPhoneNumber, "You have been succesfully registered to GreenRide!");
+        SendSmsRequest smsRequest = new SendSmsRequest(formattedPhoneNumber, "You have been succesfully registered to GreenRide!", "register:" + email.toLowerCase());
         smsSender.send(smsRequest);
 
         final UserView userView = userMapper.userToUserView(user);
