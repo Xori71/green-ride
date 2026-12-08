@@ -15,7 +15,7 @@ import com.hua.greenride.core.service.UserLoginService;
 
 @Controller
 public class LoginController {
-    private static final int EMAIL_MAX_LENGTH = 256; 
+    private static final int EMAIL_MAX_LENGTH = 256;
 
     private final UserLoginService userLoginService;
 
@@ -45,23 +45,23 @@ public class LoginController {
         if (email.length() > EMAIL_MAX_LENGTH) {
             model.addAttribute("errorMessage", "Max length for email is 256 characters");
             return "login";
-        } 
+        }
 
         if (email.isBlank()) {
             model.addAttribute("errorMessage", "Email cannot be blank");
             return "login";
         }
 
-        Pattern p = Pattern.compile("^[a-zA-Z0–9._%+-]+@[a-zA-Z0–9.-]+\\.[a-zA-Z]{2,}$");
+        Pattern p = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
         Matcher m = p.matcher(email);
         if (!m.matches()) {
             model.addAttribute("errorMessage", "Invalid email address");
-            return "register";
+            return "login";
         }
 
         if (rawPassword.isBlank()) {
             model.addAttribute("errorMessage", "Password cannot be blank");
-            return "register";
+            return "login";
         }
 
         LoginResult loginResult = userLoginService.login(loginRequest);
