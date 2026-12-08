@@ -1,7 +1,10 @@
 package com.hua.greenride.core.service;
 
+import java.time.Duration;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -29,20 +32,23 @@ public class RouteeSmsService implements SmsPort {
     private final RestClient restClient;
     private final RouteeProperties routeeProperties;
     private final RouteeTokenService routeeTokenService;
-
+    private final StringRedisTemplate redisTemplate;
 
     public RouteeSmsService(
         final RestClient restClient,
         final RouteeProperties routeeProperties,
-        final RouteeTokenService routeeTokenService
+        final RouteeTokenService routeeTokenService,
+        final StringRedisTemplate redisTemplate
     ) {
         if (restClient == null) throw new NullPointerException();
         if (routeeProperties == null) throw new NullPointerException();
         if (routeeTokenService == null) throw new NullPointerException();
+        if (redisTemplate == null) throw new NullPointerException();
 
         this.restClient = restClient;
         this.routeeProperties = routeeProperties;
         this.routeeTokenService = routeeTokenService;
+        this.redisTemplate = redisTemplate;
     }
 
     public SendSmsResult send(final SendSmsRequest smsRequest) {
@@ -51,20 +57,36 @@ public class RouteeSmsService implements SmsPort {
         String e164 = smsRequest.e164();
         String content = smsRequest.content();
         String sender = routeeProperties.getSender();
-        if (e164 == null || content == null || sender == null) throw new NullPointerException();
+        String idempotencyKey = smsRequest.idempotencyKey();
+        if (e164 == null || content == null || sender == null || idempotencyKey == null) throw new NullPointerException();
+
+        String redisKey = "sms:sent:" + idempotencyKey;
+        // setIfAbsent returns true if key didn't exist
+        // setIfAbsent returns false if key did exist
+        Boolean isFirstAttempt = redisTemplate.opsForValue().setIfAbsent(redisKey, "SENT", Duration.ofHours(24));
+
+        // Safe Boolean unpacking
+        if (Boolean.FALSE.equals(isFirstAttempt)) {
+            return new SendSmsResult(true, null);
+        }
+
         HttpRequestBody httpRequestBody = new HttpRequestBody(content, e164, sender);
 
         String accessToken;
         for (int retries = 0; retries <= SMS_SEND_RETRIES; retries++) {
             try {
-                accessToken = routeeTokenService.getAccessToken();
+                if (retries == 0) {
+                    accessToken = routeeTokenService.getAccessToken();
+                } else {
+                    accessToken = routeeTokenService.getNewAccessToken();
+                }
             } catch (HttpClientErrorException | HttpServerErrorException hee) {
+                redisTemplate.delete(redisKey);
                 return new SendSmsResult(false, "Could not retreive access token. Reason: " + hee.getMessage());
             }
 
             try {
-                @SuppressWarnings("unused")
-                String response = restClient.post()
+                restClient.post()
                     .uri(SMS_URL)
                     .header("authorization", "Bearer " + accessToken)
                     .header("content-type", "application/json")
@@ -74,11 +96,11 @@ public class RouteeSmsService implements SmsPort {
                 int httpStatusCode = hee.getStatusCode().value();
                 if ((httpStatusCode == 401 || httpStatusCode == 403) && retries < SMS_SEND_RETRIES) {
                     LOGGER.info("Routee token has expired. Fetching new one...");
-                    routeeTokenService.getNewAccessToken();
                     continue;
                 } else {
                     String message = hee.getMessage();
                     LOGGER.error(message);
+                    redisTemplate.delete(redisKey);
                     return new SendSmsResult(false, message);
                 }
             }
