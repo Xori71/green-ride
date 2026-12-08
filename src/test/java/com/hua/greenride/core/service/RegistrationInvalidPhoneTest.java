@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.hua.greenride.core.broker.SmsSender;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -20,7 +21,7 @@ public class RegistrationInvalidPhoneTest {
     private PhoneNumberValidator phoneNumberValidator;
 
     @Mock
-    private RouteeSmsService smsService;
+    private SmsSender smsSender;
 
     @Mock
     private UserMapper userMapper;
@@ -48,6 +49,6 @@ public class RegistrationInvalidPhoneTest {
         assertNull(result.personView());
 
         verify(userRepository, never()).save(any());
-        verifyNoInteractions(smsService, userMapper, passwordHasher);
+        verifyNoInteractions(smsSender, userMapper, passwordHasher);
     }
 }

@@ -1,5 +1,6 @@
 package com.hua.greenride.core.service;
 import com.hua.greenride.config.Argon2Properties;
+import com.hua.greenride.core.broker.SmsSender;
 import com.hua.greenride.core.model.User;
 import com.hua.greenride.core.model.UserRole;
 import com.hua.greenride.core.port.model.*;
@@ -27,7 +28,7 @@ public class UserRegistrationServiceTest {
     private PhoneNumberValidator phoneNumberValidator;
 
     @MockitoBean
-    private RouteeSmsService smsService;
+    private SmsSender smsSender;
 
     @MockitoBean
     private UserMapper userMapper;
@@ -52,8 +53,6 @@ public class UserRegistrationServiceTest {
         when(phoneNumberValidator.validate("+306912345678")).thenReturn(new PhoneNumberValidationResult("+306912345678", true, "MOBILE", "+306912345678", null));
 
         when(userRepository.existsByPhoneNumber("+306912345678")).thenReturn(false);
-
-        when(smsService.send(any(SendSmsRequest.class))).thenReturn(new SendSmsResult(true, null));
 
         PassengerView passengerView = new PassengerView(
                 1L, "ipapadopoulos@gmail.com", "Ioannis", "Papadopoulos", "+306912345678", UserRole.PASSENGER, null
@@ -92,7 +91,7 @@ public class UserRegistrationServiceTest {
         assertEquals(UserRole.PASSENGER, mockUser.getRole());
 
         verify(phoneNumberValidator).validate(request.phoneNumber());
-        verify(smsService).send(any(SendSmsRequest.class));
+        verify(smsSender).send(any(SendSmsRequest.class));
 
     }
 }

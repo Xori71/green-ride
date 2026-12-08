@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.hua.greenride.core.broker.SmsSender;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -19,7 +20,7 @@ public class RegistrationExistingEmailTest {
     private PhoneNumberValidator phoneNumberValidator;
 
     @Mock
-    private RouteeSmsService smsService;
+    private SmsSender smsSender;
 
     @Mock
     private UserMapper userMapper;
@@ -45,7 +46,7 @@ public class RegistrationExistingEmailTest {
         assertEquals("A user with this email has already been registered", result.failureReason());
         assertNull(result.personView());
 
-        verifyNoInteractions(phoneNumberValidator, smsService, userMapper, passwordHasher);
+        verifyNoInteractions(phoneNumberValidator, smsSender, userMapper, passwordHasher);
         verify(userRepository, never()).save(any());
     }
 }
