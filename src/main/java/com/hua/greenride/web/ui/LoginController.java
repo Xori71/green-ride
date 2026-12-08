@@ -56,12 +56,12 @@ public class LoginController {
         Matcher m = p.matcher(email);
         if (!m.matches()) {
             model.addAttribute("errorMessage", "Invalid email address");
-            return "register";
+            return "login";
         }
 
         if (rawPassword.isBlank()) {
             model.addAttribute("errorMessage", "Password cannot be blank");
-            return "register";
+            return "login";
         }
 
         LoginResult loginResult = userLoginService.login(loginRequest);
