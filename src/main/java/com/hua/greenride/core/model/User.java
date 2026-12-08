@@ -31,7 +31,10 @@ public class User {
     @Column(name = "password_hashed", nullable = false)
     private String passwordHashed;
 
-    @Column(name = "phone_number", nullable = false, length = 18)
+    @Column(name = "password_salt", nullable = false)
+    private String passwordSalt;
+
+	@Column(name = "phone_number", nullable = false, length = 18)
     private String phoneNumber;
 
     @Enumerated(EnumType.STRING)
@@ -54,12 +57,13 @@ public class User {
 
     public User() {}
 
-    public User(Long id, String firstName, String lastName, String email, String passwordHashed, String phoneNumber, UserRole role, UserStatus status, Instant createdAt){
+    public User(Long id, String firstName, String lastName, String email, String passwordHashed, String passwordSalt, String phoneNumber, UserRole role, UserStatus status, Instant createdAt){
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.passwordHashed = passwordHashed;
+        this.passwordSalt = passwordSalt;
         this.phoneNumber = phoneNumber;
         this.role = role;
         this.status = status;
@@ -106,6 +110,14 @@ public class User {
     public void setPasswordHashed(String passwordHashed) {
         this.passwordHashed = passwordHashed;
     }
+
+    public String getPasswordSalt() {
+		return passwordSalt;
+	}
+
+	public void setPasswordSalt(String passwordSalt) {
+		this.passwordSalt = passwordSalt;
+	}
 
     public String getPhoneNumber() {
         return phoneNumber;

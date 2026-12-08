@@ -16,7 +16,7 @@ import com.password4j.BadParametersException;
 
 @Service
 public class UserLoginService implements LoginPort {
-    private static final Logger LOGGER = LoggerFactory.getLogger(UserLoginService.class); 
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserLoginService.class);
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
     private final UserMapper userMapper;
@@ -41,19 +41,23 @@ public class UserLoginService implements LoginPort {
         final String email = loginRequest.email();
         final String rawPassword = loginRequest.rawPassword();
 
-        final String hashedPassword;
+        final User user;
         try {
-            hashedPassword = passwordHasher.hash(rawPassword);
+            user = userRepository.findByEmailIgnoreCase(email).get();
+        } catch (NoSuchElementException nsee) {
+            return LoginResult.fail("User doesn't exist");
+        }
+
+        final String hashedPassword;
+        final String passwordSalt = user.getPasswordSalt();
+        try {
+            hashedPassword = passwordHasher.hash(rawPassword, passwordSalt).hashedPassword();
+            if (hashedPassword != user.getPasswordHashed()) {
+                return LoginResult.fail("Wrong password");
+            }
         } catch (BadParametersException bpe) {
             LOGGER.error("Bad arguments passed to hasher config");
             return LoginResult.fail("Internal error");
-        }
-
-        final User user;
-        try {
-            user = userRepository.findByEmailIgnoreCaseAndPassword(email, hashedPassword).get();
-        } catch (NoSuchElementException nsee) {
-            return LoginResult.fail("Invalid email or password");
         }
 
         UserView userView = userMapper.userToUserView(user);
