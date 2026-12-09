@@ -12,5 +12,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmailIgnoreCase(final String email);
 
-    Optional<User> findByEmailIgnoreCaseAndPasswordHashed(final String email, final String passwordHashed);
+    Optional<User> findByEmailIgnoreCaseAndPasswordHashed(final String email, final String hashedPassword);
 }

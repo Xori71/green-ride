@@ -15,6 +15,7 @@ import com.hua.greenride.core.port.model.RegistrationResult;
 import com.hua.greenride.core.port.model.SendSmsRequest;
 import com.hua.greenride.core.port.model.UserView;
 import com.hua.greenride.core.repository.UserRepository;
+import com.hua.greenride.core.service.model.PasswordDetails;
 import com.password4j.BadParametersException;
 
 @Service
@@ -39,7 +40,7 @@ public class UserRegistrationService implements RegistrationPort {
         if (phoneNumberValidator == null) throw new NullPointerException();
         if (smsSender == null) throw new NullPointerException();
         if (passwordHasher == null) throw new NullPointerException();
-        
+
         this.userMapper = userMapper;
         this.userRepository = userRepository;
         this.phoneNumberValidator = phoneNumberValidator;
@@ -58,7 +59,7 @@ public class UserRegistrationService implements RegistrationPort {
         final String phoneNumber = request.phoneNumber().strip();
 
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            return RegistrationResult.fail("A user with this email has already been registered"); 
+            return RegistrationResult.fail("A user with this email has already been registered");
         }
 
         PhoneNumberValidationResult result = phoneNumberValidator.validate(phoneNumber);
@@ -74,8 +75,11 @@ public class UserRegistrationService implements RegistrationPort {
         }
 
         final String hashedPassword;
+        final String passwordSalt;
         try {
-            hashedPassword = passwordHasher.hash(rawPassword);
+            PasswordDetails details = passwordHasher.hash(rawPassword);
+            hashedPassword = details.hashedPassword();
+            passwordSalt = details.salt();
         } catch (BadParametersException bpe) {
             LOGGER.error("Bad arguments passed to hasher config");
             return RegistrationResult.fail("Internal error");
@@ -87,6 +91,7 @@ public class UserRegistrationService implements RegistrationPort {
         user.setLastName(lastName);
         user.setEmail(email);
         user.setPasswordHashed(hashedPassword);
+        user.setPasswordSalt(passwordSalt);
         user.setRole(UserRole.PASSENGER);
         user.setPhoneNumber(formattedPhoneNumber);
         user.setStatus(UserStatus.ACTIVE);
