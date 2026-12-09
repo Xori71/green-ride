@@ -1,4 +1,4 @@
-package com.hua.streetfoodgo;
+package com.hua.greenride;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
