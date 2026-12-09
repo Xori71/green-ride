@@ -65,14 +65,14 @@ public class RegistrationController {
         if (email.length() > EMAIL_CHARACTER_LIMIT) {
             model.addAttribute("errorMessage", "Max length for email is 256 characters");
             return "register";
-        } 
+        }
 
         if (email.isBlank()) {
             model.addAttribute("errorMessage", "Email cannot be blank");
             return "register";
         }
 
-        Pattern p = Pattern.compile("^[a-zA-Z0–9._%+-]+@[a-zA-Z0–9.-]+\\.[a-zA-Z]{2,}$");
+        Pattern p = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
         Matcher m = p.matcher(email);
         if (!m.matches()) {
             model.addAttribute("errorMessage", "Invalid email address");

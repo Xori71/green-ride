@@ -31,4 +31,25 @@ public class Argon2Properties {
 	public Argon2 getType() {
 		return type;
 	}
+
+
+    public void setMemory(int memory) {
+        this.memory = memory;
+    }
+
+    public void setIterations(int iterations) {
+        this.iterations = iterations;
+    }
+
+    public void setParallelism(int parallelism) {
+        this.parallelism = parallelism;
+    }
+
+    public void setLength(int length) {
+        this.length = length;
+    }
+
+    public void setType(Argon2 type) {
+        this.type = type;
+    }
 }
