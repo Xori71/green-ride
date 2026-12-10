@@ -45,17 +45,9 @@ public class User {
     @Column(name = "status", nullable = false)
     private UserStatus status;
 
-    @Column(name = "license_number")
-    private String licenseNumber;
-
-    @Column(name = "license_plate")
-    private String licensePlate;
-
 	@CreationTimestamp
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
-
-    public User() {}
 
     public User(Long id, String firstName, String lastName, String email, String passwordHashed, String passwordSalt, String phoneNumber, UserRole role, UserStatus status, Instant createdAt){
         this.id = id;
@@ -69,7 +61,6 @@ public class User {
         this.status = status;
         this.createdAt = createdAt;
     }
-
 
     public Long getId() {
         return id;
@@ -142,23 +133,6 @@ public class User {
     public void setStatus(UserStatus status) {
         this.status = status;
     }
-
-    public String getLicenseNumber() {
-		return licenseNumber;
-	}
-
-	public void setLicenseNumber(String licenseNumber) {
-		this.licenseNumber = licenseNumber;
-	}
-
-	public String getLicensePlate() {
-		return licensePlate;
-	}
-
-	public void setLicensePlate(String licensePlate) {
-		this.licensePlate = licensePlate;
-	}
-
 
     public Instant getCreatedAt() {
         return createdAt;
