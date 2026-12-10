@@ -11,8 +11,7 @@ public record DriverView(
     String firstName,
     String lastName,
     String phoneNumber,
+    DriverProfileView driverProfileView,
     UserRole role,
-    String licenseNumber,
-    String licencePlate,
     Instant createdAt
 ) implements UserView {}

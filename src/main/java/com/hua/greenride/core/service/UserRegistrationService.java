@@ -85,23 +85,30 @@ public class UserRegistrationService implements RegistrationPort {
             return RegistrationResult.fail("Internal error");
         }
 
-        User user = new User();
-        user.setId(null);
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setEmail(email);
-        user.setPasswordHashed(hashedPassword);
-        user.setPasswordSalt(passwordSalt);
-        user.setRole(UserRole.PASSENGER);
-        user.setPhoneNumber(formattedPhoneNumber);
-        user.setStatus(UserStatus.ACTIVE);
-        user.setCreatedAt(null);
+        User user = new User(
+            null,
+            firstName,
+            lastName,
+            email,
+            hashedPassword,
+            passwordSalt,
+            formattedPhoneNumber,
+            UserRole.PASSENGER,
+            UserStatus.ACTIVE,
+            null
+        );
         userRepository.save(user);
 
         SendSmsRequest smsRequest = new SendSmsRequest(formattedPhoneNumber, "You have been succesfully registered to GreenRide!", "register:" + email.toLowerCase());
         smsSender.send(smsRequest);
 
-        final UserView userView = userMapper.userToUserView(user);
+        final UserView userView;
+        try {
+            userView = userMapper.userToUserView(user);
+        } catch (IllegalArgumentException iae) {
+            return RegistrationResult.fail("Internal server error");
+        }
+
         return RegistrationResult.success(userView);
     }
 }
