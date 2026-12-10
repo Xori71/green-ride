@@ -35,8 +35,8 @@ public class RouteeTokenService {
 
         RouteeTokenResponse response = restClient.post()
             .uri(AUTHENTICATION_URL)
-            .header("authorization", "Basic " + encoded)
-            .header("content-type", "application/x-www-form-urlencoded")
+            .header("Authorization", "Basic " + encoded)
+            .header("Content-Type", "application/x-www-form-urlencoded")
             .body("grant_type=client_credentials")
             .retrieve().body(RouteeTokenResponse.class);
 

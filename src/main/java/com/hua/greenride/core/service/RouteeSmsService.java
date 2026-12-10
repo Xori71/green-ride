@@ -21,7 +21,7 @@ public class RouteeSmsService implements SmsPort {
     private static final Logger LOGGER = LoggerFactory.getLogger(RouteeSmsService.class);
     private static final String SMS_URL = "https://connect.routee.net/sms";
     private static final int SMS_SEND_RETRIES = 1;
-    
+
     // For quick mapping to JSON with Jackson (Why not use it since we have it ;P)
     private static record HttpRequestBody(
         @JsonProperty("body") String body,
@@ -92,6 +92,8 @@ public class RouteeSmsService implements SmsPort {
                     .header("content-type", "application/json")
                     .body(httpRequestBody)
                     .retrieve().body(String.class);
+
+                break;
             } catch (HttpClientErrorException | HttpServerErrorException hee) {
                 int httpStatusCode = hee.getStatusCode().value();
                 if ((httpStatusCode == 401 || httpStatusCode == 403) && retries < SMS_SEND_RETRIES) {
