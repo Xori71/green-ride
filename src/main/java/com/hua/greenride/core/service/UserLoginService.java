@@ -53,11 +53,11 @@ public class UserLoginService implements LoginPort {
         try {
             hashedPassword = passwordHasher.hash(rawPassword, passwordSalt).hashedPassword();
             if (hashedPassword != user.getPasswordHashed()) {
-                return LoginResult.fail("Wrong password");
+                return LoginResult.fail("Wrong credentials");
             }
         } catch (BadParametersException bpe) {
             LOGGER.error("Bad arguments passed to hasher config");
-            return LoginResult.fail("Wrong credentials");
+            return LoginResult.fail("Internal server error");
         }
 
         UserView userView = userMapper.userToUserView(user);
