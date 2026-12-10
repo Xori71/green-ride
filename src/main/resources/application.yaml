@@ -10,6 +10,9 @@ spring:
       ddl-auto: update
   cache:
     type: redis
+  config:
+    import:
+      -  optional:file:.env[.properties]
 
 server:
   port: 8081

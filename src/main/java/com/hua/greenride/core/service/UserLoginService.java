@@ -52,7 +52,7 @@ public class UserLoginService implements LoginPort {
         final String passwordSalt = user.getPasswordSalt();
         try {
             hashedPassword = passwordHasher.hash(rawPassword, passwordSalt).hashedPassword();
-            if (hashedPassword != user.getPasswordHashed()) {
+            if (!hashedPassword.equals(user.getPasswordHashed())) {
                 return LoginResult.fail("Wrong credentials");
             }
         } catch (BadParametersException bpe) {
