@@ -45,7 +45,7 @@ public class UserLoginService implements LoginPort {
         try {
             user = userRepository.findByEmailIgnoreCase(email).get();
         } catch (NoSuchElementException nsee) {
-            return LoginResult.fail("User doesn't exist");
+            return LoginResult.fail("Wrong credentials");
         }
 
         final String hashedPassword;
@@ -57,7 +57,7 @@ public class UserLoginService implements LoginPort {
             }
         } catch (BadParametersException bpe) {
             LOGGER.error("Bad arguments passed to hasher config");
-            return LoginResult.fail("Internal error");
+            return LoginResult.fail("Wrong credentials");
         }
 
         UserView userView = userMapper.userToUserView(user);
