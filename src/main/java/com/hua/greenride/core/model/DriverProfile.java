@@ -10,9 +10,16 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "driver-profiles")
+@Table(
+    name = "driver-profiles",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_license_number", columnNames = "license_number"),
+        @UniqueConstraint(name = "uk_vehicle_license_plate", columnNames = "vehicle_license_plate")
+    }
+)
 public class DriverProfile {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
