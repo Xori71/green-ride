@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <title>GreenRide Home Page</title>
+</head>
+<body>
+    <h1>Welcome to GreenRide</h1>
+
+    <p>
+        Signed is as:
+        <span th:text="${user.role}">USER</span>
+    </p>
+
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Sign Out</button>
+    </form>
+</body>
+</html>
