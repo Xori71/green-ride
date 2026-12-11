@@ -15,7 +15,8 @@
                 <label for="password">Password:</label>
                 <input type="password" id="password" th:field="*{rawPassword}" />
             </div>
-            <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>  
+            <p class="error-message" th:if="${param.error}">Invalid login details</p>
+            <p class="error-message" th:if="${param.logout}">You have been logged out</p>
         </form>
         <button type="submit" form="login-form" value="Submit">Submit</button>
     </body>
