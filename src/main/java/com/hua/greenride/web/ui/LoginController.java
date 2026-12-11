@@ -34,7 +34,7 @@ public class LoginController {
         return "login";
     }
 
-    @PostMapping ("/login")
+    /*@PostMapping ("/login")
     public String handleFormSubmission(
         @ModelAttribute("loginRequest") final LoginRequest loginRequest,
         final Model model
@@ -73,5 +73,5 @@ public class LoginController {
             model.addAttribute("errorMessage", loginResult.failureReason());
             return "login";
         }
-    }
+    }*/
 }
