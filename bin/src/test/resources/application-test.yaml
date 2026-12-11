@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:greenride-test;DB_CLOSE_DELAY=-1 # db close delay disabled so that the test db is available with 0 connections
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: create-drop

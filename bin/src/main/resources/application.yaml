@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: greenride
+  datasource:
+    url: jdbc:postgresql://localhost:5432/greenride
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: 8081
+
+routee:
+  app-id: ${ROUTEE_APP_ID}
+  app-secret: ${ROUTEE_APP_SECRET}
+  sender: GreenRide
+
+password4j:
+  argon2:
+    memory: 19456 # kibibytes
+    iterations: 2
+    parallelism: 1
+    length: 64
+    type: id
+
+rabbitmq:
+  sms:
+    receiver:
+      concurrency: 3-10

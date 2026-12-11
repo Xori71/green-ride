@@ -1,0 +1,131 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    background: #E4FFCF; /*C5F5A6*/
+    color: #1b3a24;
+}
+
+.card {
+    width: 100%;
+    max-width: 380px;
+    box-sizing: border-box;
+    background: white;
+    padding: 40px 44px;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 28px;
+    color: #2e7d32;
+}
+
+.subtitle {
+    margin: 0 0 28px;
+    text-align: center;
+    color: #4d6b55;
+}
+
+.field { margin-bottom: 18px; }
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1.5px solid #c8dccb;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+input:focus {
+    outline: none;
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.18);
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn-primary { background: #2e7d32; color: white; }
+.btn-primary:hover { background: #276b2b; }
+.btn-block { width: 100%; }
+
+.error {
+    margin-bottom: 18px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #fdecea;
+    color: #b3261e;
+    font-size: 14px;
+}
+
+.links {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #4d6b55;
+}
+.links a {
+    color: #2e7d32;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.btn-secondary {
+    border: 2px solid #2e7d32;
+    color: #2e7d32;
+    background: transparent;
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+}
+.row .field {
+    flex: 1;
+    min-width: 0;
+}
+
+.hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #4d6b55;
+}
+
+
+.btn-secondary:hover { background: #e8f5e9; }
+.links a:hover { text-decoration: underline; }

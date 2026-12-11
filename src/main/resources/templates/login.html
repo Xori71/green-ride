@@ -1,22 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="https://www.thymeleaf.org">
-    <head>
-        <title>Login</title>
-    </head>
-    <body>
-        <h1>Login to GreenRide</h1>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in - GreenRide</title>
+    <link rel="stylesheet" th:href="@{/css/greenride.css}">
+</head>
+<body>
+    <div class="card">
+        <h1>GreenRide</h1>
+        <p class="subtitle">Log in to your account</p>
+
+        <p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
 
         <form action="#" id="login-form" th:action="@{/login}" th:object="${loginRequest}" method="post">
-            <div>
-                <label for="email">Email:</label>
-                <input type="text" id="email" th:field="*{email}" />
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" th:field="*{email}" required autofocus />
             </div>
-            <div>
-                <label for="password">Password:</label>
-                <input type="password" id="password" th:field="*{rawPassword}" />
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" th:field="*{rawPassword}" required />
             </div>
-            <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>  
+            <button type="submit" class="btn btn-primary btn-block">Log in</button>
         </form>
-        <button type="submit" form="login-form" value="Submit">Submit</button>
-    </body>
+
+        <div class="links">New to GreenRide? <a th:href="@{/register}">Sign up</a></div>
+        <div class="links"><a th:href="@{/}">Back to home</a></div>
+    </div>
+</body>
 </html>

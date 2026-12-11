@@ -22,6 +22,9 @@ import com.password4j.BadParametersException;
 public class UserRegistrationService implements RegistrationPort {
     private static final Logger LOGGER = LoggerFactory.getLogger(UserRegistrationService.class);
 
+    private static final int PASSWORD_MIN_LENGTH = 8;
+    private static final int PASSWORD_MAX_LENGTH = 128;
+
     private final SmsSender smsSender;
     private final PhoneNumberValidator phoneNumberValidator;
     private final UserMapper userMapper;
@@ -57,6 +60,11 @@ public class UserRegistrationService implements RegistrationPort {
         final String email = request.email().strip();
         final String rawPassword = request.rawPassword();
         final String phoneNumber = request.phoneNumber().strip();
+
+        // Cheap checks go first, so we don't query the database for an input we would reject anyway
+        if (!isStrongPassword(rawPassword)) {
+            return RegistrationResult.fail("Password must be 8 to 128 characters with a letter, a number and a special character");
+        }
 
         if (userRepository.existsByEmailIgnoreCase(email)) {
             return RegistrationResult.fail("A user with this email has already been registered");
@@ -103,5 +111,15 @@ public class UserRegistrationService implements RegistrationPort {
 
         final UserView userView = userMapper.userToUserView(user);
         return RegistrationResult.success(userView);
+    }
+
+    private static boolean isStrongPassword(final String password) {
+        // Length, then at least one letter, one digit and one special character
+        return password != null
+            && password.length() >= PASSWORD_MIN_LENGTH
+            && password.length() <= PASSWORD_MAX_LENGTH
+            && password.matches(".*\\p{L}.*")
+            && password.matches(".*\\d.*")
+            && password.matches(".*[^\\p{L}\\d].*");
     }
 }

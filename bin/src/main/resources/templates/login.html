@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+    <head>
+        <title>Login</title>
+    </head>
+    <body>
+        <h1>Login to GreenRide</h1>
+
+        <form action="#" id="login-form" th:action="@{/login}" th:object="${loginRequest}" method="post">
+            <div>
+                <label for="email">Email:</label>
+                <input type="text" id="email" th:field="*{email}" />
+            </div>
+            <div>
+                <label for="password">Password:</label>
+                <input type="password" id="password" th:field="*{rawPassword}" />
+            </div>
+            <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>  
+        </form>
+        <button type="submit" form="login-form" value="Submit">Submit</button>
+    </body>
+</html>

@@ -1,34 +1,177 @@
 <!DOCTYPE html>
-<html xmlns:th="https://www.thymeleaf.org">
-    <head>
-        <title>Register</title>
-    </head>
-    <body>
-        <h1>Register to GreenRide</h1>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign up - GreenRide</title>
+    <link rel="stylesheet" th:href="@{/css/greenride.css}">
+    <style>
+        /* The hidden attribute must win over display rules like .btn */
+        [hidden] { display: none !important; }
+
+        .steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .dot {
+            flex: 1;
+            height: 4px;
+            border-radius: 2px;
+            background: #c8dccb;
+            transition: background 0.3s ease;
+        }
+        .dot.done { background: #2e7d32; }
+
+        .step-title {
+            margin: 0 0 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4d6b55;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .actions .btn { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>GreenRide</h1>
+        <p class="subtitle">Create your account</p>
+
+        <div class="steps">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
 
         <form action="#" id="registration-form" th:action="@{/register}" th:object="${registrationRequest}" method="post">
-            <div>
-                <label for="firstname">First Name:</label>
-                <input type="text" id="firstname" th:field="*{firstName}" />
+
+            <div class="panel">
+                <p class="step-title">Step 1 of 3 · Your name</p>
+                <div class="field">
+                    <label for="firstname">First name</label>
+                    <input type="text" id="firstname" th:field="*{firstName}" required />
+                </div>
+                <div class="field">
+                    <label for="lastname">Last name</label>
+                    <input type="text" id="lastname" th:field="*{lastName}" required />
+                </div>
             </div>
-            <div>
-                <label for="lastname">Last Name:</label>
-                <input type="text" id="lastname" th:field="*{lastName}" />
+
+            <div class="panel" hidden>
+                <p class="step-title">Step 2 of 3 · Your account</p>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" th:field="*{email}" required />
+                </div>
+                <div class="field">
+				    <label for="password">Password</label>
+				    <input type="password" id="password" th:field="*{rawPassword}" required
+				           minlength="8" maxlength="128"
+				           pattern="(?=.*\p{L})(?=.*\d)(?=.*[^\p{L}\d]).{8,}"
+				           title="At least 8 characters, with a letter, a number and a special character" />
+				    <small class="hint">At least 8 characters, with a letter, a number and a special character.</small>
+				</div>
             </div>
-            <div>
-                <label for="email">Email:</label>
-                <input type="text" id="email" th:field="*{email}" />
+
+            <div class="panel" hidden>
+                <p class="step-title">Step 3 of 3 · Your phone</p>
+                <div class="field">
+				    <label for="phonenumber">Phone number</label>
+				    <input type="tel" id="phonenumber" th:field="*{phoneNumber}" required
+				           maxlength="16" inputmode="numeric" autocomplete="tel"
+				           pattern="\+30 69\d \d{3} \d{4}"
+				           title="Greek mobile number, for example +30 691 234 5678" />
+				</div>
             </div>
-            <div>
-                <label for="password">Password:</label>
-                <input type="password" id="password" th:field="*{rawPassword}" />
+
+            <div class="actions">
+                <button type="button" id="back-btn" class="btn btn-secondary" hidden>Back</button>
+                <button type="button" id="next-btn" class="btn btn-primary">Next</button>
+                <button type="submit" id="submit-btn" class="btn btn-primary" hidden>Sign up</button>
             </div>
-            <div>
-                <label for="firstname">Phone Number:</label>
-                <input type="text" id="phonenumber" th:field="*{phoneNumber}" />
-            </div>
-            <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
         </form>
-        <button type="submit" form="registration-form" value="Submit">Submit</button>
-    </body>
+
+        <div class="links">Already have an account? <a th:href="@{/login}">Log in</a></div>
+        <div class="links"><a th:href="@{/}">Back to home</a></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registration-form');
+        const panels = document.querySelectorAll('.panel');
+        const dots = document.querySelectorAll('.dot');
+        const backBtn = document.getElementById('back-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        let current = 0;
+
+        function show(step) {
+            current = step;
+            panels.forEach((panel, i) => panel.hidden = i !== step);
+            dots.forEach((dot, i) => dot.classList.toggle('done', i <= step));
+            backBtn.hidden = step === 0;
+            nextBtn.hidden = step === panels.length - 1;
+            submitBtn.hidden = step !== panels.length - 1;
+
+            // Put the cursor in the first field of the new step
+            const first = panels[step].querySelector('input');
+            if (first) first.focus();
+        }
+
+        function next() {
+            // Check only the fields of the step the user is on
+            const inputs = panels[current].querySelectorAll('input');
+            for (const input of inputs) {
+                if (!input.reportValidity()) return;
+            }
+            show(current + 1);
+        }
+
+        nextBtn.addEventListener('click', next);
+        backBtn.addEventListener('click', () => show(current - 1));
+
+        // Enter moves to the next step instead of submitting early
+        form.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && current < panels.length - 1) {
+                e.preventDefault();
+                next();
+            }
+        });
+
+        show(0);
+        const phone = document.getElementById('phonenumber');
+
+        function formatPhone() {
+            // Keep only digits, then drop the country code, which is always re-added below
+            let digits = phone.value.replace(/\D/g, '');
+            if (digits.startsWith('30')) digits = digits.slice(2);
+            digits = digits.slice(0, 10);
+
+            // Groups of 3, 3 and 4 digits, for example 698 807 8566
+            const groups = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 10)].filter(Boolean);
+            phone.value = '+30 ' + groups.join(' ');
+        }
+
+        function caretToEnd() {
+            phone.setSelectionRange(phone.value.length, phone.value.length);
+        }
+
+        phone.addEventListener('input', formatPhone);
+        phone.addEventListener('focus', () => { formatPhone(); caretToEnd(); });
+
+        // Send the number without spaces, the server turns it into the standard format anyway
+        form.addEventListener('submit', () => {
+            phone.value = phone.value.replace(/\s/g, '');
+        });
+
+        formatPhone();
+    </script>
+</body>
 </html>
