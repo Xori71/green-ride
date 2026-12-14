@@ -15,7 +15,6 @@ import com.hua.greenride.core.port.model.RegistrationResult;
 import com.hua.greenride.core.port.model.SendSmsRequest;
 import com.hua.greenride.core.port.model.UserView;
 import com.hua.greenride.core.repository.UserRepository;
-import com.hua.greenride.core.service.model.PasswordDetails;
 import com.password4j.BadParametersException;
 
 @Service
@@ -75,11 +74,8 @@ public class UserRegistrationService implements RegistrationPort {
         }
 
         final String hashedPassword;
-        final String passwordSalt;
         try {
-            PasswordDetails details = passwordHasher.hash(rawPassword);
-            hashedPassword = details.hashedPassword();
-            passwordSalt = details.salt();
+            hashedPassword = passwordHasher.hash(rawPassword);
         } catch (BadParametersException bpe) {
             LOGGER.error("Bad arguments passed to hasher config");
             return RegistrationResult.fail("Internal error");

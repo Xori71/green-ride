@@ -2,8 +2,6 @@ package com.hua.greenride.core.service;
 
 import java.util.NoSuchElementException;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.hua.greenride.core.model.DriverProfile;
@@ -20,7 +18,6 @@ import com.password4j.BadParametersException;
 
 @Service
 public class UserLoginService implements LoginPort {
-    private static final Logger LOGGER = LoggerFactory.getLogger(UserLoginService.class);
     private final UserRepository userRepository;
     private final DriverProfileRepository driverProfileRepository;
     private final PasswordHasher passwordHasher;
@@ -60,16 +57,9 @@ public class UserLoginService implements LoginPort {
             return LoginResult.fail("Wrong credentials");
         }
 
-        final String hashedPassword;
-        final String passwordSalt = user.getPasswordSalt();
-        try {
-            hashedPassword = passwordHasher.hash(rawPassword, passwordSalt).hashedPassword();
-            if (!hashedPassword.equals(user.getPasswordHashed())) {
-                return LoginResult.fail("Wrong credentials");
-            }
-        } catch (BadParametersException bpe) {
-            LOGGER.error("Bad arguments passed to hasher config");
-            return LoginResult.fail("Internal server error");
+        boolean matches = passwordHasher.check(rawPassword, user.getPasswordHashed());
+        if (!matches) {
+            return LoginResult.fail("Wrong credentials");
         }
 
         DriverProfile driverProfile = null;
