@@ -6,11 +6,11 @@ import java.time.Instant;
 
 @Entity
 @Table(
-        name = "users",
-        uniqueConstraints = {
-                @UniqueConstraint(name = "uk_user_email", columnNames = "email"),
-                @UniqueConstraint(name = "uk_user_phone_number", columnNames = "phone_number")
-        }
+    name = "users",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_user_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_user_phone_number", columnNames = "phone_number")
+    }
 )
 public class User {
 
@@ -22,16 +22,16 @@ public class User {
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
-	@Column(name = "last_name", nullable = false)
+	  @Column(name = "last_name", nullable = false)
     private String lastName;
 
-	@Column(name = "email", nullable = false, length = 256)
+	  @Column(name = "email", nullable = false, length = 256)
     private String email;
 
     @Column(name = "password_hashed", nullable = false)
     private String passwordHashed;
 
-	@Column(name = "phone_number", nullable = false, length = 18)
+	  @Column(name = "phone_number", nullable = false, length = 18)
     private String phoneNumber;
 
     @Enumerated(EnumType.STRING)
@@ -42,19 +42,11 @@ public class User {
     @Column(name = "status", nullable = false)
     private UserStatus status;
 
-    @Column(name = "license_number")
-    private String licenseNumber;
-
-    @Column(name = "license_plate")
-    private String licensePlate;
-
-	@CreationTimestamp
+	  @CreationTimestamp
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
-    public User() {}
-
-    public User(Long id, String firstName, String lastName, String email, String passwordHashed, String phoneNumber, UserRole role, UserStatus status, Instant createdAt){
+    public User(Long id, String firstName, String lastName, String email, String passwordHashed, String phoneNumber, UserRole role, UserStatus status, Instant createdAt) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -66,7 +58,6 @@ public class User {
         this.createdAt = createdAt;
     }
 
-
     public Long getId() {
         return id;
     }
@@ -76,20 +67,20 @@ public class User {
     }
 
     public String getFirstName() {
-		return firstName;
-	}
+		    return firstName;
+	  }
 
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
+    public void setFirstName(String firstName) {
+      this.firstName = firstName;
+    }
 
     public String getLastName() {
-		return lastName;
-	}
+      return lastName;
+    }
 
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
+    public void setLastName(String lastName) {
+      this.lastName = lastName;
+    }
 
     public String getEmail() {
         return email;
@@ -130,23 +121,6 @@ public class User {
     public void setStatus(UserStatus status) {
         this.status = status;
     }
-
-    public String getLicenseNumber() {
-		return licenseNumber;
-	}
-
-	public void setLicenseNumber(String licenseNumber) {
-		this.licenseNumber = licenseNumber;
-	}
-
-	public String getLicensePlate() {
-		return licensePlate;
-	}
-
-	public void setLicensePlate(String licensePlate) {
-		this.licensePlate = licensePlate;
-	}
-
 
     public Instant getCreatedAt() {
         return createdAt;

@@ -6,6 +6,7 @@ import com.hua.greenride.core.model.User;
 import com.hua.greenride.core.model.UserRole;
 import com.hua.greenride.core.port.model.UserView;
 import com.hua.greenride.core.service.model.AdminView;
+import com.hua.greenride.core.service.model.DriverProfileView;
 import com.hua.greenride.core.service.model.DriverView;
 import com.hua.greenride.core.service.model.PassengerView;
 
@@ -13,12 +14,11 @@ import com.hua.greenride.core.service.model.PassengerView;
 public class UserMapper {
     public UserView userToUserView(final User user) {
         if (user == null) {
-            return null;
+            throw new IllegalArgumentException();
         }
 
-        UserView userView;
         if (user.getRole() == UserRole.PASSENGER) {
-            userView = new PassengerView(
+            return new PassengerView(
                 user.getId(),
                 user.getEmail(),
                 user.getFirstName(),
@@ -27,20 +27,9 @@ public class UserMapper {
                 user.getRole(),
                 user.getCreatedAt()
             );
-        } else if (user.getRole() == UserRole.DRIVER) {
-            userView = new DriverView(
-                user.getId(),
-                user.getEmail(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getPhoneNumber(),
-                user.getRole(),
-                user.getLicenseNumber(),
-                user.getLicensePlate(),
-                user.getCreatedAt()
-            );
+
         } else if (user.getRole() == UserRole.ADMIN) {
-            userView = new AdminView(
+            return new AdminView(
                 user.getId(),
                 user.getEmail(),
                 user.getFirstName(),
@@ -49,9 +38,24 @@ public class UserMapper {
                 user.getCreatedAt()
             );
         } else {
-            return null;
+            throw new IllegalArgumentException();
+        }
+    }
+
+    public UserView userToUserView(final User user, final DriverProfileView driverProfileView) {
+        if (user == null || driverProfileView == null) {
+            throw new IllegalArgumentException();
         }
 
-        return userView;
+        return new DriverView(
+            user.getId(),
+            user.getEmail(),
+            user.getFirstName(),
+            user.getLastName(),
+            user.getPhoneNumber(),
+            driverProfileView,
+            user.getRole(),
+            user.getCreatedAt()
+        );
     }
 }
