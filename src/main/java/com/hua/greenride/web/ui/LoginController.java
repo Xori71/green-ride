@@ -1,21 +1,21 @@
 package com.hua.greenride.web.ui;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+//import java.util.regex.Matcher;
+//import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+//import org.springframework.web.bind.annotation.ModelAttribute;
+//import org.springframework.web.bind.annotation.PostMapping;
 
 import com.hua.greenride.core.port.model.LoginRequest;
-import com.hua.greenride.core.port.model.LoginResult;
+//import com.hua.greenride.core.port.model.LoginResult;
 import com.hua.greenride.core.service.UserLoginService;
 
 @Controller
 public class LoginController {
-    private static final int EMAIL_MAX_LENGTH = 256;
+    //private static final int EMAIL_MAX_LENGTH = 256;
 
     private final UserLoginService userLoginService;
 
