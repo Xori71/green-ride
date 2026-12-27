@@ -3,6 +3,8 @@ package com.hua.greenride.core.service;
 import java.util.NoSuchElementException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import com.hua.greenride.core.model.UserStatus;
 import org.springframework.stereotype.Service;
 
 import com.hua.greenride.core.model.User;
@@ -67,6 +69,10 @@ public class UserLoginService implements LoginPort {
         boolean matches = passwordHasher.check(rawPassword, user.getPasswordHashed());
         if (!matches) {
             return LoginResult.fail("Wrong credentials");
+        }
+
+        if (user.getStatus() != UserStatus.ACTIVE){
+            return LoginResult.fail("Account is not active");
         }
 
         UserView userView = userMapper.userToUserView(user);
