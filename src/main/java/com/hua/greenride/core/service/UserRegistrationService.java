@@ -66,6 +66,9 @@ public class UserRegistrationService implements RegistrationPort {
         if (result.isValidMobile()) {
             formattedPhoneNumber = result.e164();
         } else {
+            if(result.error() == null){
+                return RegistrationResult.fail("Please enter a mobile phone number"); // If statement in case someone tries to create an account with a landline phone number //
+            }
             return RegistrationResult.fail(result.error());
         }
 
