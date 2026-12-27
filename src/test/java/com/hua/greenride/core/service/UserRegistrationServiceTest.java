@@ -37,8 +37,6 @@ public class UserRegistrationServiceTest {
     @Autowired
     private UserRegistrationService userRegistrationService;
 
-    @Autowired
-
     @Test
     void userRegistration_givenValidDetails_shouldCreatePassenger(){
         RegistrationRequest request = new RegistrationRequest(
