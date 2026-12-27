@@ -4,10 +4,12 @@ import java.time.Duration;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -19,7 +21,6 @@ import com.hua.greenride.core.port.model.SendSmsResult;
 @Service
 public class RouteeSmsService implements SmsPort {
     private static final Logger LOGGER = LoggerFactory.getLogger(RouteeSmsService.class);
-    private static final String SMS_URL = "https://connect.routee.net/sms";
     private static final int SMS_SEND_RETRIES = 1;
 
     // For quick mapping to JSON with Jackson (Why not use it since we have it ;P)
@@ -29,13 +30,13 @@ public class RouteeSmsService implements SmsPort {
         @JsonProperty("from") String from
     ) {}
 
-    private final RestClient restClient;
+    private final @Qualifier("smsRestClient") RestClient restClient;
     private final RouteeProperties routeeProperties;
     private final RouteeTokenService routeeTokenService;
     private final StringRedisTemplate redisTemplate;
 
     public RouteeSmsService(
-        final RestClient restClient,
+        final @Qualifier("smsRestClient") RestClient restClient,
         final RouteeProperties routeeProperties,
         final RouteeTokenService routeeTokenService,
         final StringRedisTemplate redisTemplate
@@ -80,6 +81,9 @@ public class RouteeSmsService implements SmsPort {
                 } else {
                     accessToken = routeeTokenService.getNewAccessToken();
                 }
+            } catch (ResourceAccessException rae) {
+                LOGGER.error(rae.getMessage());
+                return new SendSmsResult(false, rae.getMessage());
             } catch (HttpClientErrorException | HttpServerErrorException hee) {
                 redisTemplate.delete(redisKey);
                 return new SendSmsResult(false, "Could not retreive access token. Reason: " + hee.getMessage());
@@ -87,13 +91,14 @@ public class RouteeSmsService implements SmsPort {
 
             try {
                 restClient.post()
-                    .uri(SMS_URL)
                     .header("authorization", "Bearer " + accessToken)
                     .header("content-type", "application/json")
                     .body(httpRequestBody)
                     .retrieve().body(String.class);
-
                 break;
+            } catch(ResourceAccessException rae) {
+                LOGGER.error(rae.getMessage());
+                return new SendSmsResult(false, rae.getMessage());
             } catch (HttpClientErrorException | HttpServerErrorException hee) {
                 int httpStatusCode = hee.getStatusCode().value();
                 if ((httpStatusCode == 401 || httpStatusCode == 403) && retries < SMS_SEND_RETRIES) {
