@@ -3,6 +3,7 @@ package com.hua.greenride.core.service;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -13,14 +14,12 @@ import com.hua.greenride.core.service.model.RouteeTokenResponse;
 
 @Service
 public class RouteeTokenService {
-    private static final String AUTHENTICATION_URL = "https://auth.routee.net/oauth/token";
-
     RouteeProperties routeeProperties;
-    RestClient restClient;
+    @Qualifier("smsTokenRestClient") RestClient restClient;
 
     public RouteeTokenService(
         RouteeProperties routeeProperties,
-        RestClient restClient
+        @Qualifier("smsTokenRestClient") RestClient restClient
     ) {
         if (routeeProperties == null) throw new NullPointerException();
         if (restClient == null) throw new NullPointerException();
@@ -34,7 +33,6 @@ public class RouteeTokenService {
         final String encoded = Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
 
         RouteeTokenResponse response = restClient.post()
-            .uri(AUTHENTICATION_URL)
             .header("Authorization", "Basic " + encoded)
             .header("Content-Type", "application/x-www-form-urlencoded")
             .body("grant_type=client_credentials")
