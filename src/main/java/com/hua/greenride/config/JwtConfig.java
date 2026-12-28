@@ -19,7 +19,7 @@ public class JwtConfig {
     private final int MIN_BYTES = 32;
     private SecretKey secretKey;
 
-    public JwtConfig(@Value("${jwt.secret") String jwtSecret){
+    public JwtConfig(@Value("${jwt.secret}") String jwtSecret){
         byte[] jwtSecretBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
 
         if(jwtSecretBytes.length < MIN_BYTES){
