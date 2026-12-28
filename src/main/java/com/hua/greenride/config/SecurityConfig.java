@@ -59,7 +59,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    SecurityFilterChain apiSecurityFilterChain(HttpSecurity httpSecurity, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception{
+    SecurityFilterChain apiSecurityFilterChain(HttpSecurity httpSecurity) throws Exception{
         httpSecurity
                 .securityMatcher("/api/**")
                 .csrf(csrf -> csrf.disable())

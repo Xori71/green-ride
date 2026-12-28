@@ -97,7 +97,7 @@ public class JwtLoginTest {
     void login_givenBlankEmail_shouldReturnError400() throws Exception{
         String json = "{\"email\": \"\", \"rawPassword\": \"wrong-password\"}";
 
-        mockMvc.perform(post("api/auth/login")
+        mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
                 .andExpect(status().isBadRequest());
@@ -110,7 +110,7 @@ public class JwtLoginTest {
 
     @Test
     void apiAccess_givenInvalidToken_shouldReturnError401() throws Exception{
-        mockMvc.perform(get("api/me").header("Authorization", "Bearer fake-token")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/me").header("Authorization", "Bearer fake-token")).andExpect(status().isUnauthorized());
     }
 
     @Test
