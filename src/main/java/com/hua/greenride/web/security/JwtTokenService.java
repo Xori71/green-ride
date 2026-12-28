@@ -17,7 +17,7 @@ public class JwtTokenService {
     private final JwtEncoder jwtEncoder;
     private final Duration expiration;
 
-    public JwtTokenService(JwtEncoder jwtEncoder, @Value("${jwt.expiration") Duration expiration){
+    public JwtTokenService(JwtEncoder jwtEncoder, @Value("${jwt.expiration}") Duration expiration){
         if(jwtEncoder == null){
             throw new NullPointerException();
         }
