@@ -6,4 +6,5 @@ import com.hua.greenride.core.model.UserRole;
  */
 public interface UserView {
     UserRole role();
+    Long id();
 }
