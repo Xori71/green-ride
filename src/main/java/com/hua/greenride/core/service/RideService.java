@@ -57,7 +57,7 @@ public class RideService implements RidePort {
         if (request.departureTime() == null || !request.departureTime().isAfter(Instant.now())) return CreateRideResult.fail(CreateRideError.INVALID_INPUT, "Departure time must be in the future");
 
         if (request.price() == null || request.price().compareTo(BigDecimal.ZERO) < 0) return CreateRideResult.fail(CreateRideError.INVALID_INPUT, "Price cannot be less than zero");
-        if (request.price().compareTo(MAX_PRICE) > 0) return CreateRideResult.fail(CreateRideError.INVALID_INPUT, "Prica cannot be more than 1000.");
+        if (request.price().compareTo(MAX_PRICE) > 0) return CreateRideResult.fail(CreateRideError.INVALID_INPUT, "Price cannot be more than 1000.");
         if (request.totalSeats() == null || request.totalSeats() < MIN_SEATS || request.totalSeats() > MAX_SEATS) return CreateRideResult.fail(CreateRideError.INVALID_INPUT, "Invalid number of seats");
 
         long activeRides = rideRepository.countByDriverIdAndStatusIn(
