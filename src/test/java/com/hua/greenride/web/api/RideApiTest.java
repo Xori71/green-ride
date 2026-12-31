@@ -82,7 +82,7 @@ public class RideApiTest {
     }
 
     @Test
-    void createRode_givenNoToken_shouldReturn401() throws Exception{
+    void createRide_givenNoToken_shouldReturn401() throws Exception{
         mockMvc.perform(post("/api/rides")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(VALID_RIDE))
@@ -127,7 +127,7 @@ public class RideApiTest {
     }
 
     @Test
-    void createRide_givenThreeActiveRidesAlready_shouldReturnRides() throws Exception{
+    void createRide_givenThreeActiveRidesAlready_shouldReturn409() throws Exception{
         User driver = createUser("ipapadopoulos@gmail.com", "+306912345678", UserRole.DRIVER);
 
         for(int i = 0; i < 3; i++){
