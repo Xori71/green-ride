@@ -57,6 +57,7 @@ public class RideApiTest {
         user.setLastName("Papadopoulos");
         user.setEmail(email);
         user.setPhoneNumber(phoneNumber);
+        user.setPasswordHashed("forgot-about-this");
         user.setRole(role);
         user.setStatus(UserStatus.ACTIVE);
         return userRepository.saveAndFlush(user);
@@ -105,7 +106,7 @@ public class RideApiTest {
         driver.setStatus(UserStatus.BANNED);
         userRepository.saveAndFlush(driver);
 
-        mockMvc.perform(post("api/rides")
+        mockMvc.perform(post("/api/rides")
                 .header("Authorization", bearerToken(driver))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(VALID_RIDE))
@@ -199,7 +200,7 @@ public class RideApiTest {
         User passenger = createUser("ipapadopoulos@gmail.com", "+306912345678", UserRole.PASSENGER);
 
         mockMvc.perform(get("/api/rides/mine")
-                .header("Authentication", bearerToken(passenger)))
+                .header("Authorization", bearerToken(passenger)))
                 .andExpect(status().isForbidden());
     }
 }
