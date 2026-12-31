@@ -98,6 +98,9 @@ public class RouteeSmsService implements SmsPort {
                 break;
             } catch(ResourceAccessException rae) {
                 LOGGER.error(rae.getMessage());
+                if (!isReadTimeout(rae)) {
+                    redisTemplate.delete(redisKey);
+                }
                 return new SendSmsResult(false, rae.getMessage());
             } catch (HttpClientErrorException | HttpServerErrorException hee) {
                 int httpStatusCode = hee.getStatusCode().value();
@@ -114,5 +117,13 @@ public class RouteeSmsService implements SmsPort {
         }
 
         return new SendSmsResult(true, null);
+    }
+
+    private boolean isReadTimeout(ResourceAccessException ex) {
+        String causeString = ex.getMessage();
+        if (causeString.toLowerCase().contains("read timed out")) {
+            return true;
+        }
+        return false;
     }
 }
