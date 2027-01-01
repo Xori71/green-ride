@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>History - GreenRide</title>
+    <link rel="stylesheet" th:href="@{/css/greenride.css}">
+</head>
+<body class="app">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="page">
+        <h1>History</h1>
+        <p class="page-subtitle">Your past trips</p>
+
+        <p class="notice" th:if="${sampleData}">
+            These are sample trips. Your real trips will appear here once booking is available.
+        </p>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(trips)}">
+            <p class="empty-title">No trips yet</p>
+            <p>Find a ride and your trips will show up here.</p>
+        </div>
+
+        <div class="trip-list" th:unless="${#lists.isEmpty(trips)}">
+            <article class="trip-card" th:each="trip : ${trips}"
+                     th:classappend="${trip.cancelled} ? 'trip-cancelled'">
+
+                <div class="trip-icon-wrap">
+                    <svg class="trip-icon" viewBox="0 0 48 48" aria-hidden="true">
+                        <!-- roof sign -->
+                        <rect x="19" y="6" width="10" height="5" rx="1.5" fill="currentColor"/>
+                        <!-- cabin -->
+                        <path d="M12 27 L16.5 15 Q17.2 13 19.3 13 H28.7 Q30.8 13 31.5 15 L36 27 Z"
+                              fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- body -->
+                        <rect x="6" y="27" width="36" height="11" rx="4" fill="currentColor"/>
+                        <!-- wheels -->
+                        <circle cx="14" cy="39" r="4" fill="#fff" stroke="currentColor" stroke-width="2.5"/>
+                        <circle cx="34" cy="39" r="4" fill="#fff" stroke="currentColor" stroke-width="2.5"/>
+                        <!-- headlights -->
+                        <circle cx="11.5" cy="32" r="1.6" fill="#fff"/>
+                        <circle cx="36.5" cy="32" r="1.6" fill="#fff"/>
+                    </svg>
+                </div>
+
+                <div class="trip-main">
+                    <div class="trip-destination" th:text="${trip.destination}">Patras</div>
+                    <div class="trip-meta">
+                        From <span th:text="${trip.origin}">Athens</span>
+                        <span>&middot;</span>
+                        <span th:text="${trip.dateText}">Sat 3 Jan 2027</span>
+                        <span>&middot;</span>
+                        <span th:text="${trip.timeText}">14:30</span>
+                    </div>
+                </div>
+
+                <div class="trip-side">
+                    <div class="trip-price" th:text="${trip.priceText}">12.00 &euro;</div>
+                    <span class="status-pill" th:text="${trip.statusText}">Completed</span>
+                </div>
+            </article>
+        </div>
+    </main>
+</body>
+</html>

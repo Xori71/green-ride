@@ -129,3 +129,234 @@ input:focus {
 
 .btn-secondary:hover { background: #e8f5e9; }
 .links a:hover { text-decoration: underline; }
+
+
+/* Pages inside the app use the full width instead of one centered card */
+body.app {
+    display: block;
+    padding: 0;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 60px;
+    padding: 0 32px;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+.navbar-brand {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2e7d32;
+    text-decoration: none;
+}
+.navbar-links {
+    display: flex;
+    flex: 1;
+    gap: 20px;
+}
+.navbar-links a {
+    color: #1b3a24;
+    font-weight: 500;
+    text-decoration: none;
+}
+.navbar-links a:hover { color: #2e7d32; }
+.navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.navbar-name { font-weight: 600; color: #4d6b55; }
+.btn-logout {
+    padding: 8px 16px;
+    border: 2px solid #2e7d32;
+    border-radius: 8px;
+    background: transparent;
+    color: #2e7d32;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-logout:hover { background: #e8f5e9; }
+
+.page {
+    max-width: 960px;
+    margin: 32px auto;
+    padding: 0 16px;
+}
+.page h1 { text-align: left; }
+
+/* Find a ride page */
+.page-subtitle {
+    margin: 0 0 24px;
+    color: #4d6b55;
+}
+
+.ride-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ride-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 24px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.ride-route {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1b3a24;
+}
+.ride-arrow {
+    margin: 0 8px;
+    color: #2e7d32;
+}
+.ride-meta {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #4d6b55;
+}
+
+.ride-side {
+    flex-shrink: 0;
+    text-align: right;
+}
+.ride-price {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2e7d32;
+}
+.seats-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.empty-state {
+    padding: 48px 24px;
+    text-align: center;
+    background: white;
+    border-radius: 14px;
+    color: #4d6b55;
+}
+.empty-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1b3a24;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+    color: #4d6b55;
+}
+
+/* On phones the price block moves under the route */
+@media (max-width: 560px) {
+    .ride-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .ride-side { text-align: left; }
+}
+
+/* History page */
+.notice {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1.5px dashed #c8dccb;
+    border-radius: 8px;
+    background: #e8f5e9;
+    color: #4d6b55;
+    font-size: 14px;
+}
+
+.trip-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.trip-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 24px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.trip-icon-wrap {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+.trip-icon {
+    width: 34px;
+    height: 34px;
+}
+
+.trip-main {
+    flex: 1;
+    min-width: 0;
+}
+.trip-destination {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1b3a24;
+}
+.trip-meta {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #4d6b55;
+}
+
+.trip-side {
+    flex-shrink: 0;
+    text-align: right;
+}
+.trip-price {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2e7d32;
+}
+.status-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Cancelled trips are greyed out, with the same red as the error box */
+.trip-cancelled .trip-icon-wrap { background: #eef1ee; color: #8a948c; }
+.trip-cancelled .trip-price { color: #8a948c; text-decoration: line-through; }
+.trip-cancelled .status-pill { background: #fdecea; color: #b3261e; }
