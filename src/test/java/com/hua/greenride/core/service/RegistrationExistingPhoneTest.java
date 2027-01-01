@@ -37,7 +37,7 @@ public class RegistrationExistingPhoneTest {
 
     @Test
     void userRegistration_givenExistingPhone_shouldFailWithoutSaving(){
-        RegistrationRequest request = new RegistrationRequest("Ioannis", "Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234", "+306912345678");
+        RegistrationRequest request = new RegistrationRequest("Ioannis", "Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234!", "+306912345678");
 
         when(userRepository.existsByEmailIgnoreCase(request.email())).thenReturn(false);
         when(phoneNumberValidator.validate(request.phoneNumber())).thenReturn(new PhoneNumberValidationResult(request.phoneNumber(), true, "MOBILE", request.phoneNumber(), null));

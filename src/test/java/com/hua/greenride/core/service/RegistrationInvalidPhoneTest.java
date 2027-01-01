@@ -37,7 +37,7 @@ public class RegistrationInvalidPhoneTest {
 
     @Test
     void userRegistration_givenInvalidPhone_shouldFail(){
-        RegistrationRequest request = new RegistrationRequest("Ioannis", "Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234", "+30691234567");
+        RegistrationRequest request = new RegistrationRequest("Ioannis", "Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234!", "+30691234567");
 
         when(userRepository.existsByEmailIgnoreCase(request.email())).thenReturn(false);
         when(phoneNumberValidator.validate(request.phoneNumber())).thenReturn(new PhoneNumberValidationResult(request.phoneNumber(), false, null, null, "Phone number is invalid"));

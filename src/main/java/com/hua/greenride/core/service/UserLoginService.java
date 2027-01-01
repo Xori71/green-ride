@@ -1,9 +1,10 @@
 package com.hua.greenride.core.service;
 
 import java.util.NoSuchElementException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.hua.greenride.core.model.UserStatus;
 import org.springframework.stereotype.Service;
 
 import com.hua.greenride.core.model.User;
@@ -12,14 +13,14 @@ import com.hua.greenride.core.port.model.LoginRequest;
 import com.hua.greenride.core.port.model.LoginResult;
 import com.hua.greenride.core.port.model.UserView;
 import com.hua.greenride.core.repository.UserRepository;
-import com.password4j.BadParametersException;
 
 @Service
 public class UserLoginService implements LoginPort {
-    private static final Logger LOGGER = LoggerFactory.getLogger(UserLoginService.class);
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
     private final UserMapper userMapper;
+    private static final int EMAIL_MAX_LENGTH = 256;
+    private static final Pattern p = Pattern.compile("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
 
     public UserLoginService(
         final UserRepository userRepository,
@@ -41,6 +42,23 @@ public class UserLoginService implements LoginPort {
         final String email = loginRequest.email();
         final String rawPassword = loginRequest.rawPassword();
 
+        if(email == null || email.isBlank()){
+            return LoginResult.fail("Wrong credentials");
+        }
+
+        if(email.length() > EMAIL_MAX_LENGTH){
+            return LoginResult.fail("Wrong credentials");
+        }
+
+        Matcher m = p.matcher(email);
+        if(!m.matches()){
+            return LoginResult.fail("Wrong credentials");
+        }
+
+        if(rawPassword == null || rawPassword.isBlank()){
+            return LoginResult.fail("Wrong credentials");
+        }
+
         final User user;
         try {
             user = userRepository.findByEmailIgnoreCase(email).get();
@@ -48,16 +66,13 @@ public class UserLoginService implements LoginPort {
             return LoginResult.fail("Wrong credentials");
         }
 
-        final String hashedPassword;
-        final String passwordSalt = user.getPasswordSalt();
-        try {
-            hashedPassword = passwordHasher.hash(rawPassword, passwordSalt).hashedPassword();
-            if (!hashedPassword.equals(user.getPasswordHashed())) {
-                return LoginResult.fail("Wrong credentials");
-            }
-        } catch (BadParametersException bpe) {
-            LOGGER.error("Bad arguments passed to hasher config");
-            return LoginResult.fail("Internal server error");
+        boolean matches = passwordHasher.check(rawPassword, user.getPasswordHashed());
+        if (!matches) {
+            return LoginResult.fail("Wrong credentials");
+        }
+
+        if (user.getStatus() != UserStatus.ACTIVE){
+            return LoginResult.fail("Account is not active");
         }
 
         UserView userView = userMapper.userToUserView(user);

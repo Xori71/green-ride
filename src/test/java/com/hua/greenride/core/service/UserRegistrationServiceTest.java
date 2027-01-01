@@ -1,12 +1,10 @@
 package com.hua.greenride.core.service;
-import com.hua.greenride.config.Argon2Properties;
 import com.hua.greenride.core.broker.SmsSender;
 import com.hua.greenride.core.model.User;
 import com.hua.greenride.core.model.UserRole;
 import com.hua.greenride.core.port.model.*;
 import com.hua.greenride.core.repository.UserRepository;
 import com.hua.greenride.core.service.model.PassengerView;
-import com.password4j.Argon2Function;
 import com.password4j.Password;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -39,13 +37,10 @@ public class UserRegistrationServiceTest {
     @Autowired
     private UserRegistrationService userRegistrationService;
 
-    @Autowired
-    private Argon2Properties argon2Properties;
-
     @Test
     void userRegistration_givenValidDetails_shouldCreatePassenger(){
         RegistrationRequest request = new RegistrationRequest(
-                "Ioannis","Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234", "+306912345678"
+                "Ioannis","Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234!", "+306912345678"
         );
 
         when(userRepository.existsByEmailIgnoreCase("ipapadopoulos@gmail.com")).thenReturn(false);
@@ -77,15 +72,8 @@ public class UserRegistrationServiceTest {
         assertNotNull(storedPasswordHash);
         assertNotEquals(request.rawPassword(), storedPasswordHash);
 
-        Argon2Function argon2Function = Argon2Function.getInstance(
-                argon2Properties.getMemory(),
-                argon2Properties.getIterations(),
-                argon2Properties.getParallelism(),
-                argon2Properties.getLength(),
-                argon2Properties.getType()
-        );
-        assertTrue(Password.check(request.rawPassword(), storedPasswordHash).with(argon2Function));
-        assertFalse(Password.check("incorrect-password", storedPasswordHash).with(argon2Function));
+        assertTrue(Password.check(request.rawPassword(), storedPasswordHash).withArgon2());
+        assertFalse(Password.check("incorrect-password", storedPasswordHash).withArgon2());
 
         assertEquals("+306912345678", mockUser.getPhoneNumber());
         assertEquals(UserRole.PASSENGER, mockUser.getRole());
