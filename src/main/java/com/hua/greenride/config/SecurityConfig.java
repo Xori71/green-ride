@@ -28,6 +28,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/driver/**").hasRole("DRIVER")
                         .requestMatchers("/passenger/**").hasRole("PASSENGER")
+                        .requestMatchers("/user-upgrade").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
