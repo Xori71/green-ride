@@ -23,3 +23,6 @@ spring:
 routee:
   app-id: dummy
   app-secret: dummy
+jwt:
+  # Local development only. A real JWT_SECRET environment variable overrides this.
+  secret: ${JWT_SECRET:dev-only-secret-safe-to-commit-to-git}
