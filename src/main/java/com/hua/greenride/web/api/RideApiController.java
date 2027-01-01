@@ -76,7 +76,7 @@ public class RideApiController {
 
     @Operation(summary = "List all rides of said driver", description = "Shows the rides of the logged in driver. Only drivers can access")
     @ApiResponse(responseCode = "200", description = "One page of rides", content = @Content(schema = @Schema(implementation = RidePageResponse.class)))
-    @ApiResponse(responseCode = "400", description = "Invalif page or size", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid page or size", content = @Content(schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "401", description = "Invalid token", content = @Content)
     @ApiResponse(responseCode = "403", description = "A passenger tried to access", content = @Content)
     @GetMapping("/mine")
