@@ -1,4 +1,9 @@
 package com.hua.greenride.web.ui;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -20,7 +25,34 @@ public class RegistrationController {
     private final static int NAME_CHARACTER_LIMIT = 32;
     private final static int EMAIL_CHARACTER_LIMIT = 256;
     private final static int PHONE_NUMBER_MAX_DIGITS = 18;
+    
+ // One entry of the phone prefix dropdown, for example GR / Greece / 30
+    public record CountryOption(String isoCode, String name, int dialCode) {}
 
+    private static final List<CountryOption> COUNTRIES = buildCountries();
+
+    // Built once when the class loads, using the same library as the phone validator
+    private static List<CountryOption> buildCountries() {
+        PhoneNumberUtil util = PhoneNumberUtil.getInstance();
+        return util.getSupportedRegions().stream()
+            .map(region -> new CountryOption(
+                region,
+                Locale.of("", region).getDisplayCountry(Locale.ENGLISH),
+                util.getCountryCodeForRegion(region)))
+            // Java returns the bare code when it has no name for a region, so hide those
+            .filter(country -> !country.name().equals(country.isoCode()))
+            .sorted(Comparator.comparing(CountryOption::name))
+            .toList();
+    }
+
+    /* Runs before every handler in this controller, so the list is also there
+       when the form is shown again after a validation error */
+    @ModelAttribute("countries")
+    public List<CountryOption> countries() {
+        return COUNTRIES;
+    }
+    
+    
     public RegistrationController(
         final UserRegistrationService registrationService,
         final PhoneNumberValidator phoneNumberValidator

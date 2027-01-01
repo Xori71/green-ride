@@ -26,6 +26,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
+                                "/",
+                                "/index",
                                 "/login",
                                 "/register",
                                 "/css/**",

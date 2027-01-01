@@ -1,19 +1,17 @@
 <!DOCTYPE html>
-<html xmlns:th="https://www.thymeleaf.org">
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
 <head>
-    <title>GreenRide Home Page</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home - GreenRide</title>
+    <link rel="stylesheet" th:href="@{/css/greenride.css}">
 </head>
-<body>
-    <h1>Welcome to GreenRide</h1>
+<body class="app">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-    <p>
-        Signed in as:
-        <span th:text="${user.role}">USER</span>
-    </p>
-
-
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Sign Out</button>
-    </form>
+    <main class="page">
+        <h1>Welcome, <span th:text="${currentUserName}">friend</span></h1>
+        <p>You are signed in as <strong th:text="${currentRole}">ROLE</strong>.</p>
+    </main>
 </body>
 </html>

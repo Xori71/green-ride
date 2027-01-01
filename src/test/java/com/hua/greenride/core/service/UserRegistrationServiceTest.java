@@ -40,7 +40,7 @@ public class UserRegistrationServiceTest {
     @Test
     void userRegistration_givenValidDetails_shouldCreatePassenger(){
         RegistrationRequest request = new RegistrationRequest(
-                "Ioannis","Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234", "+306912345678"
+                "Ioannis","Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234!", "+306912345678"
         );
 
         when(userRepository.existsByEmailIgnoreCase("ipapadopoulos@gmail.com")).thenReturn(false);

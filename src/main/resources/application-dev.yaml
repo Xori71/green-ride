@@ -1,0 +1,28 @@
+spring:
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:greenride-dev;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      enabled: true
+  cache:
+    type: simple
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+  thymeleaf:
+    cache: false
+routee:
+  app-id: dummy
+  app-secret: dummy
+jwt:
+  # Local development only. A real JWT_SECRET environment variable overrides this.
+  secret: ${JWT_SECRET:dev-only-secret-safe-to-commit-to-git}

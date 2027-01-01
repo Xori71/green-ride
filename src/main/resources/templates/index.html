@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GreenRide</title>
+    <link rel="stylesheet" th:href="@{/css/greenride.css}">
+    <link rel="stylesheet" th:href="@{/css/splash.css}">
+</head>
+<body>
+    <div id="splash">
+        <img class="slide" th:src="@{/images/splash1.jpg}" alt="">
+        <img class="slide" th:src="@{/images/splash2.jpg}" alt="">
+        <img class="slide" th:src="@{/images/splash3.jpg}" alt="">
+        <img class="slide" th:src="@{/images/splash4.jpg}" alt="">
+        <div class="splash-title">GreenRide</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="card">
+        <h1>GreenRide</h1>
+        <p class="subtitle">Share your ride. Save money. Cut emissions.</p>
+        <div class="buttons">
+            <a class="btn btn-primary" th:href="@{/login}">Log in</a>
+            <a class="btn btn-secondary" th:href="@{/register}">Sign up</a>
+        </div>
+    </div>
+
+    <script>
+        const SECONDS_PER_PHOTO = 3;
+
+        const splash = document.getElementById('splash');
+        const slides = document.querySelectorAll('.slide');
+        let index = 0;
+        let timer = null;
+        let seen = false;
+
+        // Show the splash only once per browser session
+        try { seen = sessionStorage.getItem('splashSeen') === '1'; } catch (e) {}
+
+        function closeSplash() {
+            clearInterval(timer);
+            splash.classList.add('hide');
+            setTimeout(() => splash.remove(), 700);
+        }
+
+        function showSlide() {
+            slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+        }
+
+        function startSlideshow() {
+            showSlide();
+            timer = setInterval(() => {
+                index++;
+                // After the last photo has had its time, close the splash
+                if (index >= slides.length) {
+                    closeSplash();
+                    return;
+                }
+                showSlide();
+            }, SECONDS_PER_PHOTO * 1000);
+        }
+
+        if (seen) {
+            splash.remove();
+        } else {
+            try { sessionStorage.setItem('splashSeen', '1'); } catch (e) {}
+            // Clicking anywhere skips it
+            splash.addEventListener('click', closeSplash);
+
+            // Wait until all images are loaded, so the first photo gets its full time
+            if (document.readyState === 'complete') {
+                startSlideshow();
+            } else {
+                window.addEventListener('load', startSlideshow);
+            }
+        }
+    </script>
+</body>
+</html>

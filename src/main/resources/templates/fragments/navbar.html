@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<body>
+    <header th:fragment="navbar" class="navbar">
+        <a class="navbar-brand" th:href="@{/home}">GreenRide</a>
+
+        <nav class="navbar-links">
+            <a th:href="@{/home}">Home</a>
+
+            <th:block th:if="${currentRole == 'PASSENGER'}">
+                <a th:href="@{/passenger/rides}">Find a ride</a>
+                <a th:href="@{/passenger/history}">History</a>
+            </th:block>
+            <th:block th:if="${currentRole == 'DRIVER'}">
+                <a th:href="@{/driver/rides/new}">Post a ride</a>
+                <a th:href="@{/driver/rides}">My rides</a>
+            </th:block>
+            <th:block th:if="${currentRole == 'ADMIN'}">
+                <a th:href="@{/admin/users}">Users</a>
+            </th:block>
+        </nav>
+
+        <div class="navbar-user">
+            <span class="navbar-name" th:text="${currentUserName}">Name</span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Log out</button>
+            </form>
+        </div>
+    </header>
+</body>
+</html>
