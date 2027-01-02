@@ -6,7 +6,7 @@ import com.hua.greenride.core.model.UserRole;
 import com.hua.greenride.core.port.model.UserView;
 
 public record DriverView(
-    Long id,
+    long id,
     String email,
     String firstName,
     String lastName,
