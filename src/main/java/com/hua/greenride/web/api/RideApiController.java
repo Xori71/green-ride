@@ -7,6 +7,10 @@ import com.hua.greenride.core.port.model.CreateRideResult;
 import com.hua.greenride.core.port.model.RideView;
 import com.hua.greenride.web.api.model.ApiError;
 import com.hua.greenride.web.api.model.RidePageResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -30,6 +34,12 @@ public class RideApiController {
         this.ridePort = ridePort;
     }
 
+    @Operation(summary = "Create a ride", description = "Driver only can create rides. One driver can have up to 3 active rides")
+    @ApiResponse(responseCode = "201", description = "Ride successfully created", content = @Content(schema = @Schema(implementation = RideView.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid Input", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "401", description = "Invalid Token", content = @Content)
+    @ApiResponse(responseCode = "403", description = "Either a passenger or the account is banned", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "409", description = "Driver reached active rides limit", content = @Content(schema = @Schema(implementation = ApiError.class)))
     @PostMapping
     public ResponseEntity<?> createRide(@AuthenticationPrincipal Jwt token, @RequestBody CreateRideRequest request){
         long driverId = Long.parseLong(token.getSubject());
@@ -49,6 +59,10 @@ public class RideApiController {
         return ResponseEntity.status(status).body(new ApiError(status.value(), result.failureReason()));
     }
 
+    @Operation(summary = "List all available rides", description = "Shows all open rides with free seats to a logged in user")
+    @ApiResponse(responseCode = "200", description = "One page of rides, each page up to 50 rides", content = @Content(schema = @Schema(implementation = RidePageResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid page or size", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "401", description = "Invalid token", content = @Content)
     @GetMapping
     public ResponseEntity<?> getAvailableRider(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size){
         if (page < 0 || size < 1 || size > MAX_PAGE_SIZE){ // Failure path //
@@ -60,6 +74,11 @@ public class RideApiController {
         return ResponseEntity.ok(new RidePageResponse(rides.getContent(), page, size, rides.getTotalElements(), rides.getTotalPages()));
     }
 
+    @Operation(summary = "List all rides of said driver", description = "Shows the rides of the logged in driver. Only drivers can access")
+    @ApiResponse(responseCode = "200", description = "One page of rides", content = @Content(schema = @Schema(implementation = RidePageResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid page or size", content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "401", description = "Invalid token", content = @Content)
+    @ApiResponse(responseCode = "403", description = "A passenger tried to access", content = @Content)
     @GetMapping("/mine")
     public ResponseEntity<?> getDriverRides(@AuthenticationPrincipal Jwt token, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size){
         if(page < 0 || size < 1 || size > MAX_PAGE_SIZE){ // Failure path //
