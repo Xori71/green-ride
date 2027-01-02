@@ -2,6 +2,7 @@ package com.hua.greenride.core.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
 import org.springframework.stereotype.Service;
 
 import com.hua.greenride.core.broker.SmsSender;
@@ -105,8 +106,11 @@ public class UserRegistrationService implements RegistrationPort {
         userRepository.save(user);
 
         SendSmsRequest smsRequest = new SendSmsRequest(formattedPhoneNumber, "You have been succesfully registered to GreenRide!", "register:" + email.toLowerCase());
-        smsSender.send(smsRequest);
-
+        try {
+            smsSender.send(smsRequest);
+        }catch(AmqpException e){
+            LOGGER.error("Could not queue sms: {}", e.getMessage());
+        }
         final UserView userView = userMapper.userToUserView(user);
         return RegistrationResult.success(userView);
     }
