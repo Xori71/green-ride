@@ -29,7 +29,7 @@ public class RegistrationLandlineTest {
     void userRegistration_givenLandlineNumber_shouldFail(){
         // Used a real validator because a landline phone number is still a valid Greek phone number //
         UserRegistrationService userRegistrationService = new UserRegistrationService(new PhoneNumberValidator(), new UserMapper(), userRepository, smsSender, passwordHasher);
-        RegistrationRequest registrationRequest = new RegistrationRequest("Ioannis", "Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234", "+302101234567");
+        RegistrationRequest registrationRequest = new RegistrationRequest("Ioannis", "Papadopoulos", "ipapadopoulos@gmail.com", "ipapadopoulos1234!", "+302101234567");
         RegistrationResult registrationResult = userRegistrationService.register(registrationRequest);
 
         assertFalse(registrationResult.created());

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find a ride - GreenRide</title>
+    <link rel="stylesheet" th:href="@{/css/greenride.css}">
+</head>
+<body class="app">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main class="page">
+        <h1>Find a ride</h1>
+        <p class="page-subtitle"
+           th:text="${rides.totalElements == 1} ? '1 ride available' : |${rides.totalElements} rides available|">
+            3 rides available
+        </p>
+
+        <div class="empty-state" th:if="${rides.empty}">
+            <p class="empty-title">No rides available right now</p>
+            <p>Check back soon, drivers post new rides all the time.</p>
+        </div>
+
+        <div class="ride-list" th:unless="${rides.empty}">
+            <article class="ride-card" th:each="ride : ${rides.content}">
+                <div class="ride-main">
+                    <div class="ride-route">
+                        <span th:text="${ride.departure}">Athens</span>
+                        <span class="ride-arrow">&rarr;</span>
+                        <span th:text="${ride.destination}">Patras</span>
+                    </div>
+                    <div class="ride-meta">
+                        <span th:text="${ride.departureText}">Sat 3 Jan 2027, 14:30</span>
+                        <span>&middot;</span>
+                        <span>Driver: <span th:text="${ride.driverName}">Name</span></span>
+                    </div>
+                </div>
+
+                <div class="ride-side">
+                    <div class="ride-price" th:text="${ride.priceText}">12.00 &euro;</div>
+                    <span class="seats-pill"
+                          th:text="|${ride.availableSeats} of ${ride.totalSeats} seats left|">3 of 4 seats left</span>
+                </div>
+            </article>
+        </div>
+
+        <!-- Only shown when there is more than one page -->
+        <nav class="pager" th:if="${rides.totalPages > 1}">
+            <a class="btn btn-secondary" th:if="${rides.hasPrevious()}"
+               th:href="@{/passenger/rides(page=${rides.number - 1})}">Previous</a>
+            <span th:text="|Page ${rides.number + 1} of ${rides.totalPages}|">Page 1 of 2</span>
+            <a class="btn btn-secondary" th:if="${rides.hasNext()}"
+               th:href="@{/passenger/rides(page=${rides.number + 1})}">Next</a>
+        </nav>
+    </main>
+</body>
+</html>

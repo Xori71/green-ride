@@ -1,34 +1,320 @@
 <!DOCTYPE html>
-<html xmlns:th="https://www.thymeleaf.org">
-    <head>
-        <title>Register</title>
-    </head>
-    <body>
-        <h1>Register to GreenRide</h1>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign up - GreenRide</title>
+    <link rel="stylesheet" th:href="@{/css/greenride.css}">
+    <style>
+        /* The hidden attribute must win over display rules like .country-item */
+        [hidden] { display: none !important; }
+
+        .phone-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .phone-row input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .country-picker { position: relative; }
+
+        .country-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 100%;
+            padding: 0 12px;
+            border: 1.5px solid #c8dccb;
+            border-radius: 8px;
+            background: white;
+            color: inherit;
+            font-family: inherit;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .country-btn:focus-visible,
+        .country-btn[aria-expanded="true"] {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.18);
+        }
+
+        .flag {
+            width: 24px;
+            height: 18px;
+            object-fit: cover;
+            border-radius: 2px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+        }
+        .chevron { font-size: 11px; color: #4d6b55; }
+
+        .country-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            z-index: 10;
+            width: 290px;
+            padding: 8px;
+            box-sizing: border-box;
+            background: white;
+            border: 1.5px solid #c8dccb;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        .country-menu input { width: 100%; margin-bottom: 6px; }
+
+        #country-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .country-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .country-item:hover,
+        .country-item.active { background: #e8f5e9; }
+        .country-item .dial { margin-left: auto; color: #4d6b55; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>GreenRide</h1>
+        <p class="subtitle">Create your account</p>
+
+        <p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
 
         <form action="#" id="registration-form" th:action="@{/register}" th:object="${registrationRequest}" method="post">
-            <div>
-                <label for="firstname">First Name:</label>
-                <input type="text" id="firstname" th:field="*{firstName}" />
+
+            <!-- First and last name share one line -->
+            <div class="row">
+                <div class="field">
+                    <label for="firstname">First name</label>
+                    <input type="text" id="firstname" th:field="*{firstName}" required />
+                </div>
+                <div class="field">
+                    <label for="lastname">Last name</label>
+                    <input type="text" id="lastname" th:field="*{lastName}" required />
+                </div>
             </div>
-            <div>
-                <label for="lastname">Last Name:</label>
-                <input type="text" id="lastname" th:field="*{lastName}" />
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" th:field="*{email}" required />
             </div>
-            <div>
-                <label for="email">Email:</label>
-                <input type="text" id="email" th:field="*{email}" />
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" th:field="*{rawPassword}" required
+                       minlength="8" maxlength="128"
+                       pattern="(?=.*\p{L})(?=.*\d)(?=.*[^\p{L}\d]).{8,}"
+                       title="At least 8 characters, with a letter, a number and a special character" />
+                <small class="hint">At least 8 characters, with a letter, a number and a special character.</small>
             </div>
-            <div>
-                <label for="password">Password:</label>
-                <input type="password" id="password" th:field="*{rawPassword}" />
+
+            <div class="field">
+                <label for="phone-national">Phone number</label>
+
+                <!-- The server only receives this hidden field, the script fills it in on submit -->
+                <input type="hidden" id="phone-full" th:field="*{phoneNumber}" />
+
+                <div class="phone-row">
+                    <div class="country-picker">
+                        <button type="button" id="country-btn" class="country-btn"
+                                aria-haspopup="listbox" aria-expanded="false">
+                            <img id="country-flag" class="flag" src="https://flagcdn.com/w40/gr.png" alt="">
+                            <span id="country-dial">+30</span>
+                            <span class="chevron">&#9662;</span>
+                        </button>
+
+                        <div id="country-menu" class="country-menu" hidden>
+                            <input type="text" id="country-search" placeholder="Search country or code"
+                                   autocomplete="off" aria-label="Search country" />
+                            <ul id="country-list" role="listbox">
+                                <li th:each="c : ${countries}" class="country-item" role="option"
+                                    th:with="iso=${#strings.toLowerCase(c.isoCode)}"
+                                    th:attr="data-iso=${iso},data-dial=${c.dialCode},data-name=${c.name}">
+                                    <img class="flag" loading="lazy" alt=""
+                                         th:src="|https://flagcdn.com/w40/${iso}.png|"
+                                         onerror="this.style.visibility='hidden'">
+                                    <span th:text="${c.name}">Country</span>
+                                    <span class="dial" th:text="|+${c.dialCode}|">+00</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <input type="tel" id="phone-national" required inputmode="numeric" autocomplete="tel-national"
+                           placeholder="691 234 5678" />
+                </div>
             </div>
-            <div>
-                <label for="firstname">Phone Number:</label>
-                <input type="text" id="phonenumber" th:field="*{phoneNumber}" />
-            </div>
-            <p class="error-message" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign up</button>
         </form>
-        <button type="submit" form="registration-form" value="Submit">Submit</button>
-    </body>
+
+        <div class="links">Already have an account? <a th:href="@{/login}">Log in</a></div>
+        <div class="links"><a th:href="@{/}">Back to home</a></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registration-form');
+        const fullPhone = document.getElementById('phone-full');
+        const national = document.getElementById('phone-national');
+        const pickerBtn = document.getElementById('country-btn');
+        const flagImg = document.getElementById('country-flag');
+        const dialLabel = document.getElementById('country-dial');
+        const menu = document.getElementById('country-menu');
+        const search = document.getElementById('country-search');
+        const list = document.getElementById('country-list');
+        const items = Array.from(list.querySelectorAll('.country-item'));
+
+        // Greece is the default country
+        let selected = { iso: 'gr', dial: '30' };
+
+        // Several countries share one code, so when we only know the code we pick the best known one
+        const PREFERRED = { '1': 'us', '44': 'gb' };
+
+        function isGreece() {
+            return selected.dial === '30';
+        }
+
+        function selectCountry(iso, dial) {
+            selected = { iso, dial };
+            flagImg.src = 'https://flagcdn.com/w40/' + iso + '.png';
+            dialLabel.textContent = '+' + dial;
+            items.forEach(li => li.classList.toggle('active', li.dataset.iso === iso));
+            national.placeholder = isGreece() ? '691 234 5678' : 'Phone number';
+            formatNational();
+        }
+
+        function formatNational() {
+            let digits = national.value.replace(/\D/g, '');
+
+            if (isGreece()) {
+                // Drop a country code typed by mistake, Greek mobile numbers start with 69
+                if (digits.startsWith('30')) digits = digits.slice(2);
+                digits = digits.slice(0, 10);
+
+                // Groups of 3, 3 and 4 digits, for example 698 807 8566
+                const groups = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 10)].filter(Boolean);
+                national.value = groups.join(' ');
+            } else {
+                // Other countries group digits differently, so we only keep the digits
+                national.value = digits.slice(0, 14);
+            }
+            checkNumber();
+        }
+
+        function checkNumber() {
+            const digits = national.value.replace(/\D/g, '');
+            let message = '';
+
+            if (isGreece()) {
+                if (!/^69\d{8}$/.test(digits)) message = 'Greek mobile number, for example 691 234 5678';
+            } else if (digits.length < 6) {
+                message = 'The phone number is too short';
+            }
+            // The server does the full check, this only catches obvious mistakes early
+            national.setCustomValidity(message);
+        }
+
+        function filterList() {
+            const query = search.value.trim().toLowerCase().replace(/^\+/, '');
+            items.forEach(li => {
+                const text = li.dataset.name.toLowerCase() + ' ' + li.dataset.iso + ' ' + li.dataset.dial;
+                li.hidden = query !== '' && !text.includes(query);
+            });
+        }
+
+        function openMenu() {
+            menu.hidden = false;
+            pickerBtn.setAttribute('aria-expanded', 'true');
+            search.value = '';
+            filterList();
+            search.focus();
+
+            const active = list.querySelector('.active');
+            if (active) active.scrollIntoView({ block: 'center' });
+        }
+
+        function closeMenu() {
+            menu.hidden = true;
+            pickerBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function choose(li) {
+            selectCountry(li.dataset.iso, li.dataset.dial);
+            closeMenu();
+            national.focus();
+        }
+
+        pickerBtn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+        search.addEventListener('input', filterList);
+        list.addEventListener('click', (e) => {
+            const li = e.target.closest('.country-item');
+            if (li) choose(li);
+        });
+
+        search.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            // Enter inside the search box must not submit the whole form, it picks the first match
+            e.preventDefault();
+            const firstMatch = items.find(li => !li.hidden);
+            if (firstMatch) choose(firstMatch);
+        });
+
+        // Close when clicking anywhere outside the picker, or pressing Escape
+        document.addEventListener('click', (e) => {
+            if (!menu.hidden && !e.target.closest('.country-picker')) closeMenu();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !menu.hidden) {
+                closeMenu();
+                pickerBtn.focus();
+            }
+        });
+
+        national.addEventListener('input', formatNational);
+
+        // Build the single value the server expects, for example +306912345678
+        form.addEventListener('submit', () => {
+            let digits = national.value.replace(/\D/g, '');
+            // Outside Greece people often type the local leading 0, for example 07700 900123
+            if (!isGreece()) digits = digits.replace(/^0+/, '');
+            fullPhone.value = '+' + selected.dial + digits;
+        });
+
+        // When the page is shown again after a server error, split the old value back into the two boxes
+        function restoreFromServerValue() {
+            const value = fullPhone.value;
+            if (!value.startsWith('+')) return;
+
+            const digits = value.slice(1);
+            for (const length of [3, 2, 1]) {
+                const code = digits.slice(0, length);
+                const matches = items.filter(li => li.dataset.dial === code);
+                if (matches.length === 0) continue;
+
+                const pick = matches.find(li => li.dataset.iso === PREFERRED[code]) || matches[0];
+                selectCountry(pick.dataset.iso, pick.dataset.dial);
+                national.value = digits.slice(length);
+                return;
+            }
+        }
+
+        selectCountry('gr', '30');
+        restoreFromServerValue();
+        formatNational();
+    </script>
+</body>
 </html>
