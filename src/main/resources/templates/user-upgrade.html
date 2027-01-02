@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+    <head>
+        <title>Upgrade to Driver</title>
+    </head>
+    <body>
+        <h1>Upgrade your profile to Driver</h1>
+
+        <form action="#" id="upgrade-form" th:action="@{/user-upgrade}" th:object="${userUpgradeRequest}" method="post">
+            <div>
+                <label for="license_number">License Number:</label>
+                <input type="text" id="license_number" th:field="*{licenseNumber}" />
+            </div>
+            <div>
+                <label for="license_plate">License Plate:</label>
+                <input type="text" id="license_plate" th:field="*{licensePlate}" />
+            </div>
+            <p class="error-message" th:if="${errorMessage != null}">Could not proceed with the upgrade</p>
+        </form>
+        <button type="submit" form="upgrade-form" value="Submit">Submit</button>
+    </body>
+</html>
